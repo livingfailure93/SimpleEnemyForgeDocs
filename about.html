@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html" class="active">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / About
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#design-philosophy">Design Philosophy</a></li>
+        <li><a href="#the-forge-ecosystem">The Forge Ecosystem</a></li>
+        <li><a href="#dynamic-property-system">Dynamic Property System</a></li>
+        <li><a href="#what-gets-generated">What Gets Generated</a></li>
+        <li><a href="#integration">Integration</a></li>
+        <li><a href="#generated-custom-editors">Generated Custom Editors</a></li>
+        <li><a href="#version-history">Version History</a></li>
+        <li><a href="#support">Support</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h1>About Simple Enemy Forge</h1>
+    <p>Simple Enemy Forge is a Unity Editor tool for creating ScriptableObject-based enemy databases
+      using a wizard-driven workflow. It follows the same architecture as Simple Item Forge &mdash;
+      dynamic property systems, two-phase code generation, schema export/import, and optional
+      integration bridges.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- DESIGN PHILOSOPHY -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="design-philosophy">Design Philosophy</h2>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Define Once, Use Everywhere</h4>
+        <p>Define your enemies once in Enemy Forge, then reference them across all other forges.
+          Squads group enemies into formations. Spawn tables select enemies by weight. Scaling profiles
+          adjust enemy stats by level. Wave sequences orchestrate enemies over time. Behavior profiles
+          define enemy AI rules. Factions organize enemies with relationship matrices. One enemy code
+          threads through the entire system.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Dynamic, Not Hardcoded</h4>
+        <p>There are no built-in HP, ATK, DEF, or Speed fields. You define your own property schema
+          using Categories, Flags, Numerics, and Texts. A survival game might have Hunger and
+          Temperature. A tower defense game might have Lane Preference and Armor Type. Your game,
+          your properties &mdash; nothing is assumed.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Zero Runtime Cost</h4>
+        <p>Generated databases are plain ScriptableObjects with struct arrays and enum types.
+          No reflection at runtime, no dictionary lookups for basic access, no MonoBehaviour overhead.
+          The runtime types are simple serializable structs that Unity handles natively. The only
+          classes are the database ScriptableObjects themselves and the wave runner.</p>
+      </div>
+      <div class="feature-card">
+        <h4>AI-First Content Pipeline</h4>
+        <p>Every forge supports schema export in 3 formats (Full JSON, Light JSON, Markdown) with
+          detailed instructions that AI models can follow to generate hundreds of enemies, squads,
+          spawn tables, and more. Import the AI's output directly back into your wizard with
+          validation and 3-choice conflict resolution.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- THE FORGE ECOSYSTEM -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="the-forge-ecosystem">The Forge Ecosystem</h2>
+    <p>Seven interconnected wizards, each generating a complete database system:</p>
+
+    <table>
+      <tr>
+        <th>Wizard</th>
+        <th>Steps</th>
+        <th>Purpose</th>
+        <th>Depends On</th>
+      </tr>
+      <tr>
+        <td><strong>Enemy Forge</strong></td>
+        <td>5</td>
+        <td>Define enemies with dynamic properties, icons, descriptions, and optional SAF/SIF links</td>
+        <td>None (foundation)</td>
+      </tr>
+      <tr>
+        <td><strong>Squad Forge</strong></td>
+        <td>4</td>
+        <td>Group enemies into named squad configurations with slots, counts, and level overrides</td>
+        <td>Enemy DB</td>
+      </tr>
+      <tr>
+        <td><strong>Spawn Forge</strong></td>
+        <td>5</td>
+        <td>Design spawn tables with weighted pools, conditions, and weight modifiers</td>
+        <td>Enemy DB, Squad DB (optional)</td>
+      </tr>
+      <tr>
+        <td><strong>Scaling Forge</strong></td>
+        <td>3</td>
+        <td>Create scaling profiles that adjust enemy numerics by level using 5 formula types</td>
+        <td>Enemy DB</td>
+      </tr>
+      <tr>
+        <td><strong>Wave Forge</strong></td>
+        <td>5</td>
+        <td>Build wave sequences that orchestrate enemies and squads with timing and loop settings</td>
+        <td>Enemy DB, Squad DB (optional)</td>
+      </tr>
+      <tr>
+        <td><strong>Behavior Forge</strong></td>
+        <td>4</td>
+        <td>Define behavior profiles with condition-action rules, priorities, and cooldowns</td>
+        <td>None (uses own context definitions)</td>
+      </tr>
+      <tr>
+        <td><strong>Faction Forge</strong></td>
+        <td>4</td>
+        <td>Organize factions with an N&times;N symmetric relationship matrix and dynamic properties</td>
+        <td>None (standalone)</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- DYNAMIC PROPERTY SYSTEM -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="dynamic-property-system">The Dynamic Property System</h2>
+    <p>Instead of hardcoded fields, SEF uses four dynamic property types that you define in
+      Step 2 (Definitions) of each wizard:</p>
+
+    <table>
+      <tr>
+        <th>Type</th>
+        <th>Definition</th>
+        <th>Storage</th>
+        <th>Example</th>
+      </tr>
+      <tr>
+        <td><strong>Categories</strong></td>
+        <td>Label, entries list, allow multiple selection</td>
+        <td><code>int[] categoryValues</code></td>
+        <td>Enemy Type (Undead, Beast, Demon), Rank (Minion, Elite, Boss), Element (Fire, Ice, Lightning)</td>
+      </tr>
+      <tr>
+        <td><strong>Flags</strong></td>
+        <td>Name, default value</td>
+        <td><code>bool[] flagValues</code></td>
+        <td>Is Boss, Is Flying, Is Undead, Has Ranged Attack, Is Immune to Stun</td>
+      </tr>
+      <tr>
+        <td><strong>Numerics</strong></td>
+        <td>Name, isRange, isInteger, min/max limits</td>
+        <td><code>float[] numericValues</code></td>
+        <td>HP, Attack Power, Defense, Aggro Range, Movement Speed, XP Reward</td>
+      </tr>
+      <tr>
+        <td><strong>Texts</strong></td>
+        <td>Name, line count</td>
+        <td><code>string[] textValues</code></td>
+        <td>Lore, Weakness Hints, Flavor Text, AI Notes, Death Dialogue</td>
+      </tr>
+    </table>
+
+    <div class="info">
+      <strong>All sections always visible.</strong> In both the wizard and the generated custom editor,
+      Categories, Flags, Numerics, and Texts foldouts are always shown, even when 0 definitions exist.
+      Empty sections display a "No X defined." placeholder rather than hiding the section.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- WHAT GETS GENERATED -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="what-gets-generated">What Gets Generated</h2>
+    <p>Each forge generates 3 C# files and 1 asset file:</p>
+
+    <table>
+      <tr>
+        <th>File</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>{Prefix}Type.cs</code></td>
+        <td>Enum with one entry per item code (e.g., <code>MyEnemyType.GOBLIN_WARRIOR</code>).
+          Provides compile-time safety and IDE autocomplete.</td>
+      </tr>
+      <tr>
+        <td><code>{Prefix}Database.cs</code></td>
+        <td>ScriptableObject class implementing the data source interface (e.g.,
+          <code>ISimpleEnemyDataSource</code>). Contains the data arrays, metadata arrays for
+          property definitions, and all interface method implementations.</td>
+      </tr>
+      <tr>
+        <td><code>{Prefix}DatabaseEditor.cs</code></td>
+        <td>Custom Inspector editor with split-panel layout, search, sort, filter, multi-select,
+          bulk operations, and pagination. Generated in the Editor assembly.</td>
+      </tr>
+      <tr>
+        <td><code>{Prefix}Database.asset</code></td>
+        <td>The actual ScriptableObject asset file containing all your data. Created in phase 2
+          of the two-phase generation process.</td>
+      </tr>
+    </table>
+
+    <div class="info">
+      <strong>Two-Phase Generation:</strong> Phase 1 writes the three .cs files, then calls
+      <code>AssetDatabase.Refresh()</code> to trigger Unity's domain reload. Phase 2 runs via
+      <code>[InitializeOnLoad]</code> after recompilation, reads the data from a temporary JSON file
+      stored via <code>SessionState</code>, and creates the .asset file.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- INTEGRATION -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="integration">Integration</h2>
+    <p>Simple Enemy Forge integrates with two optional companion packages using reflection bridges
+      &mdash; never conditional compilation or hard assembly references:</p>
+
+    <h3>Simple Attribute Forge (SAF) &mdash; Modifier References</h3>
+    <p>When SAF is detected in the project, enemy definitions gain a <code>modifiers</code> array
+      for attaching SAF attribute modifier ScriptableObjects. This is a <strong>modifier-only</strong>
+      integration (lighter than SIF's full attribute system). Useful for buffs, debuffs, auras, and
+      stat modifications that enemies apply during combat.</p>
+    <p><a href="saf-integration.html">Full details &rarr;</a></p>
+
+    <h3>Simple Item Forge (SIF) &mdash; Loot Table Linking</h3>
+    <p>When SIF is detected, enemy definitions gain <code>lootTableCode</code> and
+      <code>lootTable</code> fields for linking to SIF loot tables. This lets enemies reference
+      drop tables so they can drop items on defeat. The bridge uses <code>ISimpleLootDataSource</code>
+      detection via reflection.</p>
+    <p><a href="sif-integration.html">Full details &rarr;</a></p>
+
+    <div class="success">
+      <strong>Safe Round-Trip:</strong> Both integrations are designed for zero-error round-trips.
+      Install the companion package, generate, link data, remove the companion package &mdash; zero
+      compilation errors. Reinstall &mdash; links are preserved. The reflection bridge pattern ensures
+      no hard dependencies.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- GENERATED CUSTOM EDITORS -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="generated-custom-editors">Generated Custom Editors</h2>
+    <p>Every forge generates a professional custom Inspector editor alongside the database. These
+      editors share a consistent feature set:</p>
+
+    <ul>
+      <li><strong>Split-panel layout</strong> &mdash; Item list on the left (280px), detail panel on
+        the right with 8px horizontal padding</li>
+      <li><strong>Search</strong> &mdash; Filter items by name or code with real-time search</li>
+      <li><strong>Sort</strong> &mdash; Sort by name, code, or any property (ascending/descending)</li>
+      <li><strong>Filter</strong> &mdash; Filter by category value, flag state, or numeric range</li>
+      <li><strong>Multi-select</strong> &mdash; Checkbox selection for bulk operations</li>
+      <li><strong>Bulk operations</strong> &mdash; Delete selected, duplicate, reorder</li>
+      <li><strong>Pagination</strong> &mdash; Toggle between Show All and paginated view with
+        configurable page size</li>
+      <li><strong>Foldouts</strong> &mdash; Collapsible sections for each item with persistent
+        foldout state via EditorPrefs</li>
+      <li><strong>ReorderableLists</strong> &mdash; Drag-to-reorder with +/- buttons for nested
+        data (slots, entries, conditions, rules)</li>
+      <li><strong>Open Wizard button</strong> &mdash; Quick link to open the corresponding forge
+        wizard from the Inspector</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- VERSION HISTORY -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="version-history">Version History</h2>
+
+    <h3>v1.0 &mdash; Initial Release</h3>
+    <ul>
+      <li><strong>7 Forge Wizards</strong> &mdash; Enemy (5 steps), Squad (4 steps), Spawn (5 steps),
+        Scaling (3 steps), Wave (5 steps), Behavior (4 steps), Faction (4 steps)</li>
+      <li><strong>Dynamic Property System</strong> &mdash; Categories, Flags, Numerics, Texts across
+        all forges</li>
+      <li><strong>Two-Phase Generation</strong> &mdash; Scripts + domain reload + asset creation for
+        all 7 forges</li>
+      <li><strong>Generated Custom Editors</strong> &mdash; Split-panel Inspectors with search, sort,
+        filter, pagination, and bulk operations</li>
+      <li><strong>Schema Export/Import</strong> &mdash; Full JSON, Light JSON, and Markdown export for
+        all 7 forges, with JSON import and 3-choice conflict resolution</li>
+      <li><strong>6 Genre Templates</strong> &mdash; RPG, Soulslike, Survival, Tower Defense, Sci-Fi,
+        RTS with pre-configured property definitions</li>
+      <li><strong>7 Runtime Helpers</strong> &mdash; SimpleSpawnRoller, SimpleSpawnContext,
+        SimpleSpawnEvaluator, SimpleScalingHelper, SimpleWaveRunner, SimpleBehaviorEvaluator,
+        SimpleFactionHelper</li>
+      <li><strong>SAF Bridge</strong> &mdash; Reflection-based modifier reference integration</li>
+      <li><strong>SIF Bridge</strong> &mdash; Reflection-based loot table linking integration</li>
+      <li><strong>Bestiary Demo</strong> &mdash; 7-tab interactive data browser with spawn rolling,
+        scaling preview, wave simulation, behavior evaluation, and faction matrix display</li>
+      <li><strong>97 C# files</strong> &mdash; 23 Runtime + 74 Editor</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- SUPPORT -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="support">Support</h2>
+
+    <h3>Self-Help Resources</h3>
+    <ul>
+      <li><a href="troubleshooting.html"><strong>Troubleshooting Guide</strong></a> &mdash; Solutions
+        for common generation, import, wizard, and editor issues</li>
+      <li><a href="api-reference.html"><strong>API Reference</strong></a> &mdash; Complete runtime API
+        documentation for all 7 forges and runtime helpers</li>
+      <li><a href="quick-start.html"><strong>Quick Start Guide</strong></a> &mdash; Create your first
+        enemy database in under 5 minutes</li>
+    </ul>
+
+    <h3>Get in Touch</h3>
+    <ul>
+      <li><strong>Unity Asset Store</strong> &mdash; Leave a review or ask questions on the
+        Simple Enemy Forge Asset Store page</li>
+      <li><strong>Email</strong> &mdash; Contact the developer at
+        <code>livingfailuregames@gmail.com</code></li>
+      <li><strong>Website</strong> &mdash; <a href="https://livingfailuregames.com">livingfailuregames.com</a></li>
+    </ul>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="troubleshooting.html">&larr; Troubleshooting</a>
+    <a href="index.html">Home &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

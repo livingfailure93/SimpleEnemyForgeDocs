@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Installation - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html" class="active">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Header Image -->
+  <!-- <div class="header"></div> -->
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Installation
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#import-from-unity-asset-store">Import from Unity Asset Store</a></li>
+        <li><a href="#folder-structure">Folder Structure</a></li>
+        <li><a href="#menu-items">Menu Items</a></li>
+        <li><a href="#saf-integration-optional">SAF Integration (Optional)</a></li>
+        <li><a href="#sif-integration-optional">SIF Integration (Optional)</a></li>
+        <li><a href="#next-steps">Next Steps</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h1>Installation</h1>
+    <p>Get Simple Enemy Forge set up in your Unity project.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="prerequisites">Prerequisites</h2>
+    <ul>
+      <li><strong>Unity 2021.3 LTS</strong> or newer</li>
+      <li>Basic familiarity with the Unity Editor and ScriptableObjects</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2 id="import-from-unity-asset-store">Import from Unity Asset Store</h2>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Open Package Manager</strong><br>
+      In Unity, go to <code>Window &rarr; Package Manager</code>
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Find Simple Enemy Forge</strong><br>
+      Switch to <strong>My Assets</strong>, search for "Simple Enemy Forge", and click <strong>Import</strong>
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Verify Installation</strong><br>
+      Check that the menu items appear: <code>Window &rarr; Simple Enemy Forge</code>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="folder-structure">Folder Structure</h2>
+    <div class="file-tree">Assets/
+&boxur;&boxh; Simple Enemy Forge/
+    &boxvr;&boxh; <span class="folder">Runtime/</span>
+    &boxv;   &boxvr;&boxh; SimpleEnemyDefinition.cs
+    &boxv;   &boxvr;&boxh; ISimpleEnemyDataSource.cs
+    &boxv;   &boxvr;&boxh; SimpleEnemyEnums.cs
+    &boxv;   &boxvr;&boxh; SimpleSquadGroup.cs
+    &boxv;   &boxvr;&boxh; SimpleSpawnTable.cs
+    &boxv;   &boxvr;&boxh; SimpleScalingProfile.cs
+    &boxv;   &boxvr;&boxh; SimpleWaveDefinition.cs
+    &boxv;   &boxvr;&boxh; SimpleBehaviorProfile.cs
+    &boxv;   &boxvr;&boxh; SimpleFactionData.cs
+    &boxv;   &boxur;&boxh; ...
+    &boxvr;&boxh; <span class="folder">Editor/</span>
+    &boxv;   &boxur;&boxh; Wizards/
+    &boxv;       &boxvr;&boxh; EnemyDataWizard.cs
+    &boxv;       &boxvr;&boxh; SquadDataWizard.cs
+    &boxv;       &boxvr;&boxh; SpawnDataWizard.cs
+    &boxv;       &boxvr;&boxh; ScalingDataWizard.cs
+    &boxv;       &boxvr;&boxh; WaveDataWizard.cs
+    &boxv;       &boxvr;&boxh; BehaviorDataWizard.cs
+    &boxv;       &boxvr;&boxh; FactionDataWizard.cs
+    &boxv;       &boxur;&boxh; ...
+    &boxur;&boxh; <span class="folder">Documentation/</span>
+        &boxur;&boxh; (you are here)</div>
+  </div>
+
+  <div class="section">
+    <h2 id="menu-items">Menu Items</h2>
+    <p>After installation, these menu items are available under <code>Window &rarr; Simple Enemy Forge</code>:</p>
+
+    <table>
+      <tr>
+        <th>Menu Item</th>
+        <th>Priority</th>
+        <th>Purpose</th>
+      </tr>
+      <tr>
+        <td><code>Enemy Forge Wizard</code></td>
+        <td>100</td>
+        <td>Create enemy databases with dynamic properties (Categories, Flags, Numerics, Texts)</td>
+      </tr>
+      <tr>
+        <td><code>Squad Forge Wizard</code></td>
+        <td>101</td>
+        <td>Create squad databases that group enemies into formations with slot assignments</td>
+      </tr>
+      <tr>
+        <td><code>Spawn Table Forge Wizard</code></td>
+        <td>102</td>
+        <td>Create spawn table databases with weighted pools and conditional entries</td>
+      </tr>
+      <tr>
+        <td><code>Scaling Forge Wizard</code></td>
+        <td>103</td>
+        <td>Create scaling profiles that define how enemy stats change with level or difficulty</td>
+      </tr>
+      <tr>
+        <td><code>Faction Forge Wizard</code></td>
+        <td>104</td>
+        <td>Create faction databases with relationship matrices (Allied, Friendly, Neutral, Hostile, etc.)</td>
+      </tr>
+      <tr>
+        <td><code>Behavior Forge Wizard</code></td>
+        <td>105</td>
+        <td>Create behavior profiles with priority-based condition-action rules</td>
+      </tr>
+      <tr>
+        <td><code>Wave Forge Wizard</code></td>
+        <td>106</td>
+        <td>Create wave sequences with multi-wave enemy/squad spawning and loop settings</td>
+      </tr>
+      <tr>
+        <td><code>Generate Bestiary Demo</code></td>
+        <td>201</td>
+        <td>Generate an interactive 7-tab demo scene that showcases all forge outputs at runtime</td>
+      </tr>
+      <tr>
+        <td><code>Documentation</code></td>
+        <td>300</td>
+        <td>Opens the offline documentation in your default browser</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="saf-integration-optional">SAF Integration (Optional)</h2>
+    <p>If <strong>Simple Attribute Forge</strong> (sold separately) is installed in the same project,
+      Simple Enemy Forge automatically detects it and unlocks modifier references on enemy definitions.
+      This allows you to attach SAF attribute modifiers directly to enemies &mdash; useful for
+      buffs, debuffs, auras, and stat modifications that enemies apply during combat.
+      Detection is fully automatic &mdash; just import both packages and the features appear.
+      You can add or remove SAF at any time with zero compilation errors.</p>
+
+    <p>See the <a href="saf-integration.html"><strong>SAF Integration</strong></a> page for full details
+      on features, the detection lifecycle, and what happens when you install or remove SAF.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="sif-integration-optional">SIF Integration (Optional)</h2>
+    <p>If <strong>Simple Item Forge</strong> (sold separately) is installed in the same project,
+      Simple Enemy Forge automatically detects it and unlocks loot table linking on enemy definitions.
+      This allows you to assign SIF loot tables to enemies so they can drop items on defeat.
+      Detection is fully automatic &mdash; just import both packages and the features appear.
+      You can add or remove SIF at any time with zero compilation errors.</p>
+
+    <p>See the <a href="sif-integration.html"><strong>SIF Integration</strong></a> page for full details
+      on features, the detection lifecycle, and what happens when you install or remove SIF.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="next-steps">Next Steps</h2>
+    <p>You're all set! Head to the <a href="quick-start.html">Quick Start Guide</a> to create
+      your first enemy database in under 5 minutes.</p>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="index.html">&larr; Home</a>
+    <a href="quick-start.html">Quick Start &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

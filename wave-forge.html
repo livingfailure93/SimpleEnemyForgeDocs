@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wave Forge - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html" class="active">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Header Image -->
+  <!-- <div class="header"></div> -->
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Wave Forge
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#understanding-the-wave-hierarchy">Understanding the Wave Hierarchy</a></li>
+        <li><a href="#entry-structure">Entry Structure</a></li>
+        <li><a href="#loop-settings">Loop Settings</a></li>
+        <li><a href="#step-1-setup">Step 1 &mdash; Setup</a></li>
+        <li><a href="#step-2-definitions">Step 2 &mdash; Definitions</a></li>
+        <li><a href="#step-3-sequences">Step 3 &mdash; Sequences</a></li>
+        <li><a href="#step-4-settings">Step 4 &mdash; Settings</a></li>
+        <li><a href="#step-5-generate">Step 5 &mdash; Generate</a></li>
+        <li><a href="#runtime-helper-simplewaverunner">Runtime Helper: SimpleWaveRunner</a></li>
+        <li><a href="#runtime-data-structures">Runtime Data Structures</a></li>
+        <li><a href="#tips">Tips</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h1 id="introduction">Wave Forge</h1>
+    <p>Wave Forge orchestrates enemies and squads over time. It lets you design wave sequences for
+      tower defense, horde mode, roguelike encounters, and any game mode that spawns enemies
+      in timed waves. Each wave sequence is built from a three-level hierarchy:
+      <strong>Sequences &gt; Waves &gt; Entries</strong>.</p>
+
+    <p>Wave Forge links to your <strong>Enemy Database</strong> (required) for individual enemy
+      spawns and optionally to a <strong>Squad Database</strong> for spawning pre-configured
+      squad groups. Open it from
+      <code>Window &rarr; Simple Enemy Forge &rarr; Wave Forge Wizard</code>.</p>
+
+    <p>The wizard has 5 steps: Setup, Definitions, Sequences, Settings, and Generate.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="understanding-the-wave-hierarchy">Understanding the Wave Hierarchy</h2>
+    <p>Wave sequences use a three-level nesting structure. A <strong>Sequence</strong> contains
+      multiple <strong>Waves</strong>, and each wave contains multiple <strong>Entries</strong>
+      that define what to spawn and when.</p>
+
+    <div class="code-block">Wave Sequence: "Forest Assault"
+  |
+  +-- Wave 1: "Scout Wave"
+  |     +-- Entry: Goblin Scout    (count: 3, delay: 0s, start: 0s)
+  |     +-- Entry: Wolf            (count: 2, delay: 1s, start: 2s)
+  |
+  +-- Wave 2: "Main Force"
+  |     +-- Entry: Orc Warrior     (count: 5, delay: 0.5s, start: 0s)
+  |     +-- Entry: ORC_SQUAD       (squad, count: 1, start: 5s)
+  |
+  +-- Wave 3: "Boss Wave"
+        +-- Entry: Forest Troll    (count: 1, delay: 0s, start: 0s)</div>
+
+    <p>In this example, the "Forest Assault" sequence plays three waves in order. The first wave
+      sends scouts and wolves, the second brings the main force including a full squad group,
+      and the final wave spawns a boss.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="entry-structure">Entry Structure</h2>
+    <p>Each entry within a wave is either a <strong>single enemy</strong> or a <strong>squad group</strong>,
+      toggled in the wizard. Entries have the following fields:</p>
+
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>enemyCode</code></td>
+        <td>string</td>
+        <td>Enemy code from the linked Enemy Database. Empty if using a squad.</td>
+      </tr>
+      <tr>
+        <td><code>squadCode</code></td>
+        <td>string</td>
+        <td>Squad code from the linked Squad Database. Empty if using a single enemy.</td>
+      </tr>
+      <tr>
+        <td><code>count</code></td>
+        <td>int</td>
+        <td>How many to spawn from this entry.</td>
+      </tr>
+      <tr>
+        <td><code>spawnDelay</code></td>
+        <td>float</td>
+        <td>Delay in seconds between each individual spawn within this entry.</td>
+      </tr>
+      <tr>
+        <td><code>startTime</code></td>
+        <td>float</td>
+        <td>Time offset in seconds from the start of the wave before this entry begins spawning.</td>
+      </tr>
+    </table>
+
+    <p>The <code>IsSquad</code> property returns <code>true</code> if the entry references a squad code,
+      allowing your spawn handler to branch between single-enemy and squad-group spawning logic.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="loop-settings">Loop Settings</h2>
+    <p>Each wave sequence has built-in loop settings for endless or escalating game modes:</p>
+
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>loopAfterLast</code></td>
+        <td>bool</td>
+        <td>When true, the sequence restarts from Wave 1 after the last wave finishes.</td>
+      </tr>
+      <tr>
+        <td><code>difficultyScalePerLoop</code></td>
+        <td>float</td>
+        <td>Multiplier applied each loop iteration (e.g., 1.2 means 20% harder per loop). Compounds across loops.</td>
+      </tr>
+      <tr>
+        <td><code>maxLoops</code></td>
+        <td>int</td>
+        <td>Maximum number of loop iterations. 0 means infinite looping.</td>
+      </tr>
+    </table>
+
+    <p>Loop settings make Wave Forge ideal for endless modes. A sequence with
+      <code>loopAfterLast = true</code>, <code>difficultyScalePerLoop = 1.15</code>, and
+      <code>maxLoops = 0</code> creates an infinitely escalating challenge.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-1-setup">Step 1 &mdash; Setup</h2>
+    <p>Configure the basics and link your databases.</p>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Class Prefix</strong><br>
+      Enter a prefix for generated types (e.g., "ForestWaves" generates
+      <code>ForestWavesType.cs</code>, <code>ForestWavesDatabase.cs</code>, etc.)
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Enemy Databases (Required)</strong><br>
+      Link one or more Enemy Database ScriptableObjects. These provide the enemy codes that
+      entries can reference. At least one enemy database is required.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Squad Databases (Optional)</strong><br>
+      Link Squad Database ScriptableObjects if you want entries that can spawn entire squad groups.
+      When linked, entries gain an enemy/squad toggle.
+    </div>
+
+    <p>Multiple databases are supported for both types. When duplicates exist across databases,
+      the first database's version wins.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-2-definitions">Step 2 &mdash; Definitions</h2>
+    <p>Define the dynamic property system for your wave sequences. These properties are attached
+      to <em>sequences</em>, not individual waves or entries.</p>
+
+    <ul>
+      <li><strong>Categories</strong> &mdash; Dropdown properties like Biome, Difficulty Tier, or Game Mode</li>
+      <li><strong>Flags</strong> &mdash; Boolean toggles like Is Tutorial, Has Boss Wave, Is Endless</li>
+      <li><strong>Numerics</strong> &mdash; Number fields like Recommended Level, Total Enemy Count, Estimated Duration</li>
+      <li><strong>Texts</strong> &mdash; String fields like Wave Briefing, Completion Reward Description</li>
+    </ul>
+
+    <p>This step also provides schema export and import for AI-assisted content creation.
+      Export your definitions as Full JSON, Light JSON, or Markdown, send them to an AI,
+      and import the generated sequences back.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-3-sequences">Step 3 &mdash; Sequences</h2>
+    <p>Build your wave sequences in a split-panel editor. The left panel shows a paginated
+      list of sequences, and the right panel shows the selected sequence's details.</p>
+
+    <p>For each sequence, you define:</p>
+    <ul>
+      <li><strong>Identity</strong> &mdash; Name, Code (auto-generated from name), Description</li>
+      <li><strong>Waves</strong> &mdash; An ordered list of waves, each with a name, preDelay, postDelay, and entries</li>
+      <li><strong>Entries per wave</strong> &mdash; Each entry has an enemy/squad toggle, code dropdown, count, spawnDelay, and startTime</li>
+      <li><strong>Loop Settings</strong> &mdash; loopAfterLast, difficultyScalePerLoop, maxLoops</li>
+      <li><strong>Dynamic Properties</strong> &mdash; Values for all categories, flags, numerics, and texts defined in Step 2</li>
+    </ul>
+
+    <p>Waves and entries use nested ReorderableLists with foldouts, so you can reorder waves
+      by dragging and expand/collapse each one to manage complex sequences.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-4-settings">Step 4 &mdash; Settings</h2>
+    <p>Choose output paths for the generated scripts and database asset.</p>
+    <ul>
+      <li><strong>Scripts Path</strong> &mdash; Where to write the generated <code>.cs</code> files (enum, database, editor)</li>
+      <li><strong>Asset Path</strong> &mdash; Where to create the <code>.asset</code> database file</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2 id="step-5-generate">Step 5 &mdash; Generate</h2>
+    <p>Click <strong>Generate</strong> to create all output files. Wave Forge uses the same
+      two-phase generation as all other forges:</p>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Phase 1: Scripts</strong><br>
+      Generates <code>{Prefix}Type.cs</code> (enum), <code>{Prefix}Database.cs</code>
+      (ScriptableObject), and <code>{Prefix}DatabaseEditor.cs</code> (custom editor).
+      Triggers <code>AssetDatabase.Refresh()</code> and domain reload.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Phase 2: Asset</strong><br>
+      After domain reload, an <code>[InitializeOnLoad]</code> handler detects a SessionState
+      flag and creates the <code>{Prefix}Database.asset</code> from temporary JSON data
+      via <code>delayCall</code>.
+    </div>
+
+    <p>After generation, your project will contain:</p>
+    <div class="file-tree">Assets/
+&boxur;&boxh; Generated/
+    &boxvr;&boxh; Waves/Scripts/
+    &boxv;   &boxvr;&boxh; <span class="cs-file">ForestWavesType.cs</span>              (enum)
+    &boxv;   &boxvr;&boxh; <span class="cs-file">ForestWavesDatabase.cs</span>          (ScriptableObject)
+    &boxv;   &boxur;&boxh; Editor/
+    &boxv;       &boxur;&boxh; <span class="cs-file">ForestWavesDatabaseEditor.cs</span>  (custom inspector)
+    &boxur;&boxh; Waves/Data/
+        &boxur;&boxh; ForestWavesDatabase.asset       (your data)</div>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-helper-simplewaverunner">Runtime Helper: SimpleWaveRunner</h2>
+    <p><code>SimpleWaveRunner</code> is a pure C# event-driven wave runner with no MonoBehaviour
+      dependency. You drive it by calling <code>Update(deltaTime)</code> each frame.</p>
+
+    <div class="code-block">using SimpleEnemyForge;
+using UnityEngine;
+
+public class WaveController : MonoBehaviour
+{
+    [SerializeField] ScriptableObject waveDatabase;
+
+    SimpleWaveRunner runner = new SimpleWaveRunner();
+
+    void Start()
+    {
+        // Subscribe to events
+        runner.OnWaveStarted += (index, name) =&gt;
+            Debug.Log($"Wave {index + 1}: {name}");
+
+        runner.OnSpawnRequested += (request) =&gt;
+        {
+            if (request.IsSquad)
+                SpawnSquad(request.squadCode, request.difficultyScale);
+            else
+                SpawnEnemy(request.enemyCode, request.difficultyScale);
+        };
+
+        runner.OnWaveCompleted += (index, name) =&gt;
+            Debug.Log($"Wave {index + 1} complete!");
+
+        runner.OnSequenceCompleted += () =&gt;
+            ShowVictoryScreen();
+
+        runner.OnLoopStarted += (loopCount, scale) =&gt;
+            Debug.Log($"Loop {loopCount}, difficulty: {scale:F1}x");
+
+        // Start a sequence
+        var db = waveDatabase as ISimpleWaveDataSource;
+        var sequence = db.GetWaveSequence("FOREST_ASSAULT");
+        if (sequence.HasValue)
+            runner.Start(sequence.Value);
+    }
+
+    void Update()
+    {
+        runner.Update(Time.deltaTime);
+    }
+}</div>
+
+    <h3>Runner Controls</h3>
+    <table>
+      <tr>
+        <th>Method</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>Start(sequence)</code></td>
+        <td>Begin running a wave sequence from the beginning.</td>
+      </tr>
+      <tr>
+        <td><code>Update(deltaTime)</code></td>
+        <td>Drive the state machine forward. Call each frame.</td>
+      </tr>
+      <tr>
+        <td><code>Pause()</code></td>
+        <td>Pause the runner. No spawns are dispatched until resumed.</td>
+      </tr>
+      <tr>
+        <td><code>Resume()</code></td>
+        <td>Resume after pausing.</td>
+      </tr>
+      <tr>
+        <td><code>Stop()</code></td>
+        <td>Stop the runner and reset to idle.</td>
+      </tr>
+      <tr>
+        <td><code>SkipCurrentWave()</code></td>
+        <td>Skip remaining spawns in the current wave and advance to the next.</td>
+      </tr>
+      <tr>
+        <td><code>SkipToWave(index)</code></td>
+        <td>Jump to a specific wave index.</td>
+      </tr>
+    </table>
+
+    <h3>Runner State</h3>
+    <table>
+      <tr>
+        <th>Property</th>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>CurrentSequence</code></td>
+        <td><code>SimpleWaveSequence?</code></td>
+        <td>The wave sequence currently being run, or null if idle/stopped. Read-only.</td>
+      </tr>
+      <tr>
+        <td><code>Phase</code></td>
+        <td><code>WaveRunnerPhase</code></td>
+        <td>Current phase: Idle, PreDelay, Spawning, PostDelay, or Complete.</td>
+      </tr>
+      <tr>
+        <td><code>CurrentWaveIndex</code></td>
+        <td>int</td>
+        <td>Index of the current wave within the sequence.</td>
+      </tr>
+      <tr>
+        <td><code>LoopCount</code></td>
+        <td>int</td>
+        <td>Number of completed loop iterations (0 on first play-through).</td>
+      </tr>
+      <tr>
+        <td><code>CurrentDifficultyScale</code></td>
+        <td>float</td>
+        <td>Cumulative difficulty scale (starts at 1.0, multiplied each loop).</td>
+      </tr>
+      <tr>
+        <td><code>ElapsedTime</code></td>
+        <td>float</td>
+        <td>Total elapsed time since Start, excluding paused time.</td>
+      </tr>
+      <tr>
+        <td><code>IsRunning</code></td>
+        <td>bool</td>
+        <td>True if actively running (not idle, not complete, not paused).</td>
+      </tr>
+      <tr>
+        <td><code>IsComplete</code></td>
+        <td>bool</td>
+        <td>True if the sequence has finished.</td>
+      </tr>
+      <tr>
+        <td><code>IsPaused</code></td>
+        <td>bool</td>
+        <td>True if the runner is paused.</td>
+      </tr>
+    </table>
+
+    <h3>Events</h3>
+    <table>
+      <tr>
+        <th>Event</th>
+        <th>Args</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>OnWaveStarted</code></td>
+        <td><code>(int waveIndex, string waveName)</code></td>
+        <td>Fires when a wave's preDelay ends and spawning begins.</td>
+      </tr>
+      <tr>
+        <td><code>OnSpawnRequested</code></td>
+        <td><code>(WaveSpawnRequest request)</code></td>
+        <td>Fires once per individual spawn. Handler should instantiate the enemy or squad.</td>
+      </tr>
+      <tr>
+        <td><code>OnWaveCompleted</code></td>
+        <td><code>(int waveIndex, string waveName)</code></td>
+        <td>Fires when all entries in a wave have been dispatched.</td>
+      </tr>
+      <tr>
+        <td><code>OnSequenceCompleted</code></td>
+        <td>(none)</td>
+        <td>Fires when the entire sequence is done (no more waves or loops).</td>
+      </tr>
+      <tr>
+        <td><code>OnLoopStarted</code></td>
+        <td><code>(int loopCount, float difficultyScale)</code></td>
+        <td>Fires when the sequence loops back to the beginning.</td>
+      </tr>
+      <tr>
+        <td><code>OnPaused</code></td>
+        <td>(none)</td>
+        <td>Fires when the runner is paused.</td>
+      </tr>
+      <tr>
+        <td><code>OnResumed</code></td>
+        <td>(none)</td>
+        <td>Fires when the runner is resumed.</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-data-structures">Runtime Data Structures</h2>
+
+    <h3>SimpleWaveSequence</h3>
+    <p>A complete wave sequence with identity, waves, loop settings, and dynamic properties.</p>
+    <div class="code-block">public struct SimpleWaveSequence
+{
+    public string code;                  // Unique identifier (e.g., "FOREST_ASSAULT")
+    public string name;                  // Display name
+    public string description;           // Description
+
+    public SimpleWave[] waves;           // Ordered waves in this sequence
+
+    // Loop settings
+    public bool loopAfterLast;           // Whether to loop after the last wave
+    public float difficultyScalePerLoop; // Multiplier applied per loop (e.g., 1.2)
+    public int maxLoops;                 // Max loops (0 = infinite)
+
+    // Dynamic properties
+    public int[] categoryValues;
+    public bool[] flagValues;
+    public float[] numericValues;
+    public string[] textValues;
+}</div>
+
+    <h3>SimpleWave</h3>
+    <p>A single wave within a sequence, containing timed spawn entries.</p>
+    <div class="code-block">public struct SimpleWave
+{
+    public string name;                  // Display name (e.g., "Scout Wave")
+    public float preDelay;               // Seconds before spawning begins
+    public float postDelay;              // Seconds after spawning before next wave
+    public SimpleWaveEntry[] entries;    // Entries to spawn during this wave
+}</div>
+
+    <h3>SimpleWaveEntry</h3>
+    <p>A single spawn entry within a wave &mdash; either an enemy or a squad.</p>
+    <div class="code-block">public struct SimpleWaveEntry
+{
+    public string enemyCode;             // Enemy code (empty if squad)
+    public string squadCode;             // Squad code (empty if enemy)
+    public int count;                    // How many to spawn
+    public float spawnDelay;             // Delay between each individual spawn
+    public float startTime;              // Offset from wave start
+
+    public bool IsSquad =&gt; !string.IsNullOrEmpty(squadCode);
+}</div>
+
+    <h3>ISimpleWaveDataSource</h3>
+    <p>Interface implemented by generated wave databases.</p>
+    <div class="code-block">public interface ISimpleWaveDataSource
+{
+    int WaveSequenceCount { get; }
+    SimpleWaveSequence[] GetWaveSequences();
+    SimpleWaveSequence? GetWaveSequence(string code);
+    string[] GetWaveSequenceCodes();
+
+    // Property metadata
+    string[] GetCategoryLabels();
+    string[] GetCategoryEntries(int categoryIndex);
+    string[] GetFlagNames();
+    string[] GetNumericNames();
+    string[] GetTextNames();
+
+    // Utility queries
+    SimpleWaveSequence[] GetSequencesContainingEnemy(string enemyCode);
+    SimpleWaveSequence[] GetSequencesContainingSquad(string squadCode);
+}</div>
+  </div>
+
+  <div class="section">
+    <h2 id="tips">Tips</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Use preDelay and postDelay</h4>
+        <p>Give players a breather between waves. A 3-5 second postDelay lets players prepare,
+          while a short preDelay can display a "Wave incoming!" warning.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Mix Enemies and Squads</h4>
+        <p>Combine individual enemy spawns with squad groups in the same wave. Use squads for
+          coordinated groups and individual entries for stragglers or bosses.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Stagger with startTime</h4>
+        <p>Use different <code>startTime</code> values within a wave to create staggered spawns.
+          Fast enemies at 0s, ranged at 2s, and heavies at 5s creates natural pressure waves.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Loop for Endless Modes</h4>
+        <p>Enable <code>loopAfterLast</code> with a <code>difficultyScalePerLoop</code> of 1.1-1.3
+          for escalating endless modes. Use <code>maxLoops = 0</code> for truly infinite play.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="scaling-forge.html">&larr; Scaling Forge</a>
+    <a href="behavior-forge.html">Behavior Forge &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

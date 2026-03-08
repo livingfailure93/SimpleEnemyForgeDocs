@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Behavior Forge - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html" class="active">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Header Image -->
+  <!-- <div class="header"></div> -->
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Behavior Forge
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#how-behavior-profiles-work">How Behavior Profiles Work</a></li>
+        <li><a href="#priority-based-resolution">Priority-Based Resolution</a></li>
+        <li><a href="#cooldown-system">Cooldown System</a></li>
+        <li><a href="#step-1-setup">Step 1 &mdash; Setup</a></li>
+        <li><a href="#step-2-definitions">Step 2 &mdash; Definitions</a></li>
+        <li><a href="#step-3-behavior-rules">Step 3 &mdash; Behavior Rules</a></li>
+        <li><a href="#step-4-generate">Step 4 &mdash; Generate</a></li>
+        <li><a href="#runtime-helper-simplebehaviorevaluator">Runtime Helper: SimpleBehaviorEvaluator</a></li>
+        <li><a href="#runtime-data-structures">Runtime Data Structures</a></li>
+        <li><a href="#tips">Tips</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h1 id="introduction">Behavior Forge</h1>
+    <p>Behavior Forge defines condition-based action rules for enemy AI. Instead of hardcoding
+      behavior trees or finite state machines, you author <strong>behavior profiles</strong>
+      that map conditions to action codes. At runtime, the <code>SimpleBehaviorEvaluator</code>
+      checks conditions against the current game state and returns the best action to take.</p>
+
+    <p>Conditions reuse the same <code>SimpleSpawnCondition</code> system from Spawn Forge,
+      checking dynamic numeric properties against thresholds. Actions are user-defined string
+      codes (like <code>FLEE</code>, <code>HEAL</code>, <code>AOE_ATTACK</code>) that your
+      game code interprets.</p>
+
+    <p>Open it from <code>Window &rarr; Simple Enemy Forge &rarr; Behavior Forge Wizard</code>.
+      The wizard has 4 steps: Setup, Definitions, Behavior Rules, and Generate.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="how-behavior-profiles-work">How Behavior Profiles Work</h2>
+    <p>A behavior profile is a named collection of rules. Each rule has conditions that check
+      dynamic properties, an action code to trigger, a priority for conflict resolution,
+      and an optional cooldown.</p>
+
+    <div class="code-block">Behavior Profile: "Goblin Warrior AI"
+  |
+  +-- Rule 1: Priority 10, Cooldown 5s
+  |     Conditions: IF Health &lt; 25%
+  |     Action: FLEE
+  |
+  +-- Rule 2: Priority 8, Cooldown 3s
+  |     Conditions: IF Ally Count &lt; 2 AND Health &lt; 50%
+  |     Action: CALL_REINFORCEMENTS
+  |
+  +-- Rule 3: Priority 5, Cooldown 0s
+  |     Conditions: IF Target Distance &lt;= 2
+  |     Action: MELEE_ATTACK
+  |
+  +-- Rule 4: Priority 3, Cooldown 0s
+  |     (No conditions &mdash; fallback)
+  |     Action: APPROACH_TARGET</div>
+
+    <p>When evaluated, the Goblin Warrior first checks if it should flee (highest priority).
+      If health is fine, it checks whether to call reinforcements. If neither emergency
+      applies, it attacks if in range, or approaches the target as a fallback.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="priority-based-resolution">Priority-Based Resolution</h2>
+    <p>When multiple rules match the current conditions, <strong>the highest priority wins</strong>.
+      Rules are evaluated in priority order (highest first), and the first matching rule
+      is selected as the best action.</p>
+
+    <p>This creates a natural decision hierarchy:</p>
+    <ul>
+      <li><strong>Priority 10+</strong> &mdash; Emergency behaviors (flee, heal when critical)</li>
+      <li><strong>Priority 7-9</strong> &mdash; Tactical behaviors (call reinforcements, use abilities)</li>
+      <li><strong>Priority 4-6</strong> &mdash; Combat behaviors (melee attack, ranged attack)</li>
+      <li><strong>Priority 1-3</strong> &mdash; Fallback behaviors (approach target, idle, patrol)</li>
+    </ul>
+
+    <p>A rule with no conditions always matches, making it an ideal fallback at low priority.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="cooldown-system">Cooldown System</h2>
+    <p>Each rule has a <code>cooldown</code> field (in seconds) that prevents the same action
+      from triggering repeatedly. After a rule fires, it cannot match again until the
+      cooldown expires. This is tracked per-rule at runtime.</p>
+
+    <p>Set cooldown to <code>0</code> for actions that should always be available (like
+      basic attacks or movement). Use higher cooldowns for powerful abilities or
+      behaviors that should not spam (like calling reinforcements every 10 seconds).</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-1-setup">Step 1 &mdash; Setup</h2>
+    <p>Configure the basics for your behavior database.</p>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Class Prefix</strong><br>
+      Enter a prefix for generated types (e.g., "GoblinBehavior" generates
+      <code>GoblinBehaviorType.cs</code>, <code>GoblinBehaviorDatabase.cs</code>, etc.)
+    </div>
+
+    <p>Unlike Wave Forge or Squad Forge, Behavior Forge does not require linking to an
+      Enemy Database. Behavior profiles are standalone &mdash; you assign them to enemies
+      in your own code by matching profile codes to enemy types.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-2-definitions">Step 2 &mdash; Definitions</h2>
+    <p>Define the dynamic property system for your behavior profiles and the context
+      properties that conditions check against.</p>
+
+    <h3>Profile Properties</h3>
+    <p>These properties are stored on each behavior profile:</p>
+    <ul>
+      <li><strong>Categories</strong> &mdash; Dropdown properties like AI Archetype, Aggression Level</li>
+      <li><strong>Flags</strong> &mdash; Boolean toggles like Uses Ranged, Has Flee Behavior</li>
+      <li><strong>Numerics</strong> &mdash; Number fields like Base Aggro Range, Evaluation Interval</li>
+      <li><strong>Texts</strong> &mdash; String fields like Designer Notes, Behavior Description</li>
+    </ul>
+
+    <h3>Context Properties</h3>
+    <p>Context properties define what the conditions can check against at runtime. These
+      are the numeric values that your game provides in a <code>SimpleSpawnContext</code>
+      when evaluating behavior. Examples include Health Percent, Ally Count, Target Distance,
+      Mana Percent, or any game-state value.</p>
+
+    <p>This step also provides schema export and import for AI-assisted content creation.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-3-behavior-rules">Step 3 &mdash; Behavior Rules</h2>
+    <p>Build your behavior profiles in a split-panel editor. The left panel shows a paginated
+      list of profiles, and the right panel shows the selected profile's rules.</p>
+
+    <p>For each profile, you define:</p>
+    <ul>
+      <li><strong>Identity</strong> &mdash; Name, Code (auto-generated), Description</li>
+      <li><strong>Rules</strong> &mdash; A ReorderableList of condition-action rules</li>
+      <li><strong>Dynamic Properties</strong> &mdash; Values for categories, flags, numerics, and texts</li>
+    </ul>
+
+    <p>For each rule within a profile:</p>
+    <ul>
+      <li><strong>Action Code</strong> &mdash; A string code your game interprets (e.g., <code>FLEE</code>, <code>HEAL</code>)</li>
+      <li><strong>Priority</strong> &mdash; Integer priority for conflict resolution (higher wins)</li>
+      <li><strong>Cooldown</strong> &mdash; Minimum seconds between triggers</li>
+      <li><strong>Conditions</strong> &mdash; An array of <code>SimpleSpawnCondition</code> checks. Each condition
+        tests a context numeric property against a threshold using a comparison operator
+        (equals, not equals, less than, greater than, etc.). All conditions must pass for the rule to match.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2 id="step-4-generate">Step 4 &mdash; Generate</h2>
+    <p>Click <strong>Generate</strong> to create all output files using the standard two-phase process.</p>
+
+    <p>After generation, your project will contain:</p>
+    <div class="file-tree">Assets/
+&boxur;&boxh; Generated/
+    &boxvr;&boxh; Behaviors/Scripts/
+    &boxv;   &boxvr;&boxh; <span class="cs-file">GoblinBehaviorType.cs</span>              (enum)
+    &boxv;   &boxvr;&boxh; <span class="cs-file">GoblinBehaviorDatabase.cs</span>          (ScriptableObject)
+    &boxv;   &boxur;&boxh; Editor/
+    &boxv;       &boxur;&boxh; <span class="cs-file">GoblinBehaviorDatabaseEditor.cs</span>  (custom inspector)
+    &boxur;&boxh; Behaviors/Data/
+        &boxur;&boxh; GoblinBehaviorDatabase.asset       (your data)</div>
+
+    <p>The generated custom editor features a split-panel layout with search, sort, pagination,
+      bulk operations, nested condition editing, and an "Open Behavior Forge Wizard" button
+      for quick access back to the wizard.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-helper-simplebehaviorevaluator">Runtime Helper: SimpleBehaviorEvaluator</h2>
+    <p><code>SimpleBehaviorEvaluator</code> is a static helper class that evaluates behavior
+      profile rules against a <code>SimpleSpawnContext</code>. It reuses
+      <code>SimpleSpawnEvaluator.EvaluateConditions</code> since behavior conditions are
+      the same <code>SimpleSpawnCondition</code> arrays used in Spawn Forge.</p>
+
+    <div class="code-block">using SimpleEnemyForge;
+
+// Build a context with the current game state
+var context = new SimpleSpawnContext();
+context.SetNumeric(0, healthPercent);    // Context property 0: Health %
+context.SetNumeric(1, allyCount);        // Context property 1: Ally Count
+context.SetNumeric(2, targetDistance);   // Context property 2: Target Distance
+
+// Get the database and profile
+var db = behaviorDatabase as ISimpleBehaviorDataSource;
+var profile = db.GetBehaviorProfile("GOBLIN_WARRIOR_AI");
+
+if (profile.HasValue)
+{
+    // Get the best (highest priority) matching action
+    SimpleBehaviorRule? best = SimpleBehaviorEvaluator.EvaluateBestAction(
+        profile.Value, context);
+
+    if (best.HasValue)
+    {
+        string action = best.Value.actionCode; // e.g., "FLEE"
+        ExecuteAction(action);
+    }
+
+    // Or get ALL matching action codes, sorted by priority
+    string[] actions = SimpleBehaviorEvaluator.GetMatchingActionCodes(
+        profile.Value, context);
+    // e.g., ["FLEE", "CALL_REINFORCEMENTS", "APPROACH_TARGET"]
+
+    // Or get all matching rules with full detail
+    SimpleBehaviorRule[] rules = SimpleBehaviorEvaluator.EvaluateProfile(
+        profile.Value, context);
+}</div>
+
+    <h3>Evaluator Methods</h3>
+    <table>
+      <tr>
+        <th>Method</th>
+        <th>Returns</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>EvaluateBestAction(profile, context)</code></td>
+        <td><code>SimpleBehaviorRule?</code></td>
+        <td>Returns the highest-priority matching rule, or null if no rules match.</td>
+      </tr>
+      <tr>
+        <td><code>GetMatchingActionCodes(profile, context)</code></td>
+        <td><code>string[]</code></td>
+        <td>Returns all matching action codes sorted by priority descending.</td>
+      </tr>
+      <tr>
+        <td><code>EvaluateProfile(profile, context)</code></td>
+        <td><code>SimpleBehaviorRule[]</code></td>
+        <td>Returns all matching rules sorted by priority descending. Use this when you need
+          access to full rule details (priority, cooldown, conditions).</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-data-structures">Runtime Data Structures</h2>
+
+    <h3>SimpleBehaviorProfile</h3>
+    <p>A named behavior profile containing condition-action rules and dynamic properties.</p>
+    <div class="code-block">public struct SimpleBehaviorProfile
+{
+    public string code;                       // Unique identifier (e.g., "AGGRESSIVE_MELEE")
+    public string name;                       // Display name
+    public string description;                // Description
+
+    public SimpleBehaviorRule[] rules;        // Rules evaluated in priority order
+
+    // Dynamic properties
+    public int[] categoryValues;
+    public bool[] flagValues;
+    public float[] numericValues;
+    public string[] textValues;
+}</div>
+
+    <h3>SimpleBehaviorRule</h3>
+    <p>A single rule that maps conditions to an action code.</p>
+    <div class="code-block">public struct SimpleBehaviorRule
+{
+    public SimpleSpawnCondition[] conditions; // Conditions that must pass
+    public string actionCode;                // Action to trigger (e.g., "HEAL", "FLEE")
+    public int priority;                     // Higher wins when multiple rules match
+    public float cooldown;                   // Minimum seconds between triggers
+}</div>
+
+    <h3>ISimpleBehaviorDataSource</h3>
+    <p>Interface implemented by generated behavior databases.</p>
+    <div class="code-block">public interface ISimpleBehaviorDataSource
+{
+    int ProfileCount { get; }
+    SimpleBehaviorProfile[] GetBehaviorProfiles();
+    SimpleBehaviorProfile? GetBehaviorProfile(string code);
+    string[] GetProfileCodes();
+    string[] GetProfileNames();
+}</div>
+  </div>
+
+  <div class="section">
+    <h2 id="tips">Tips</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Always Include a Fallback</h4>
+        <p>Add a low-priority rule with no conditions as the last rule in every profile.
+          This ensures the evaluator always returns an action, even when no other
+          conditions match. Use actions like <code>IDLE</code> or <code>APPROACH_TARGET</code>.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Use Priorities Wisely</h4>
+        <p>Reserve high priorities (10+) for emergency behaviors like fleeing or healing.
+          Mid-range (5-9) for tactical decisions. Low priorities (1-4) for default combat
+          and movement. This creates clear decision hierarchies.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Keep Cooldowns Reasonable</h4>
+        <p>Set cooldown to 0 for always-available actions (basic attacks, movement).
+          Use 3-10 seconds for abilities and special moves. Use 10+ seconds for powerful
+          or dramatic behaviors (calling reinforcements, enraging).</p>
+      </div>
+      <div class="feature-card">
+        <h4>Test with the Evaluator</h4>
+        <p>Use the Bestiary Demo's Behavior tab to test profiles with different context
+          values interactively. Build a <code>SimpleSpawnContext</code> with test values
+          and verify which actions trigger under different scenarios.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="wave-forge.html">&larr; Wave Forge</a>
+    <a href="faction-forge.html">Faction Forge &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAF Integration - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html" class="active">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / SAF Integration
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#features-enabled-by-saf">Features Enabled by SAF</a></li>
+        <li><a href="#where-saf-features-appear">Where SAF Features Appear</a></li>
+        <li><a href="#detection-lifecycle">Detection Lifecycle</a></li>
+        <li><a href="#the-safbridge-pattern">The SAFBridge Pattern</a></li>
+        <li><a href="#runtime-vs-editor-behavior">Runtime vs. Editor Behavior</a></li>
+        <li><a href="#generated-database-behavior">Generated Database Behavior</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <!-- ======================================================================= -->
+  <!-- OVERVIEW -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h1>Simple Attribute Forge Integration</h1>
+    <p>Simple Enemy Forge has <strong>optional</strong> integration with
+      <strong>Simple Attribute Forge</strong> (SAF), sold separately. When both packages are installed in the
+      same project, the Enemy Forge automatically detects SAF and unlocks modifier references on enemies.
+      No manual configuration is required &mdash; just import both packages and the features appear.</p>
+
+    <div class="info">
+      <strong>Completely optional.</strong> Simple Enemy Forge works perfectly on its own. The SAF integration
+      adds modifier reference capabilities, but all core functionality (enemies, squads, spawn tables, scaling,
+      waves, behaviors, factions, schema export, custom editors) works without SAF installed. You can add or
+      remove SAF at any time with zero compilation errors.
+    </div>
+
+    <div class="info">
+      <strong>Modifier-only integration.</strong> Unlike Simple Item Forge&rsquo;s SAF integration (which includes
+      attribute requirements, stat bonuses, and modifiers), Simple Enemy Forge&rsquo;s SAF integration is lighter.
+      Enemies only hold <strong>modifier references</strong> &mdash; ScriptableObject references to SAF modifier
+      assets that represent buffs, debuffs, damage-over-time, or other effects an enemy can apply. Enemy stats
+      are handled entirely through the dynamic numerics system (HP, ATK, DEF, etc.), so attribute requirements
+      and stat bonuses are not needed.
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURES -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="features-enabled-by-saf">Features Enabled by SAF</h2>
+    <p>When SAF is detected, one additional capability appears in the Enemy Forge wizard and generated editors:</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Modifier References</h4>
+        <p>Each enemy can hold drag-and-drop references to SAF Modifier ScriptableObjects for effects
+          like poison, burn, slow, stun, or buff auras. Stored as <code>ScriptableObject[]</code> on
+          the generated database. Useful for defining what effects an enemy can apply to the player or
+          other entities during combat.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- WHERE THEY APPEAR -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="where-saf-features-appear">Where SAF Features Appear</h2>
+    <table>
+      <tr>
+        <th>Location</th>
+        <th>What Changes</th>
+      </tr>
+      <tr>
+        <td><strong>Enemy Forge &mdash; Step 1 (Setup)</strong></td>
+        <td>A &ldquo;Simple Attribute Forge Integration&rdquo; section appears, confirming SAF is detected
+          and modifier support is active.</td>
+      </tr>
+      <tr>
+        <td><strong>Enemy Forge &mdash; Step 3 (Enemies)</strong></td>
+        <td>Each enemy gets a Modifiers section with a ReorderableList of ScriptableObject references.
+          Drag modifier assets directly from your project to assign them.</td>
+      </tr>
+      <tr>
+        <td><strong>Schema Export</strong></td>
+        <td>Exported schemas include modifier names (as strings) for each enemy. AI can reference
+          modifier names, but Unity asset references cannot be set via JSON import &mdash; modifiers
+          must be assigned manually via drag-and-drop.</td>
+      </tr>
+      <tr>
+        <td><strong>Generated Custom Editors</strong></td>
+        <td>The generated Inspector editor shows a Modifiers section for each enemy, with ObjectField
+          pickers filtered to SAF modifier assets when SAF is installed.</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- DETECTION LIFECYCLE -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="detection-lifecycle">Detection Lifecycle</h2>
+    <p>SAF detection is fully automatic and bidirectional. An <code>[InitializeOnLoad]</code> detector runs
+      every time Unity performs a domain reload (after compilation, script changes, or package imports). It
+      uses <strong>reflection only</strong> &mdash; no hard assembly references &mdash; so it compiles
+      cleanly whether SAF is present or not.</p>
+
+    <h3>Installing SAF</h3>
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Import the SAF package</strong><br>
+      Import Simple Attribute Forge into your project (Asset Store or .unitypackage). Unity detects new
+      scripts and triggers compilation.
+    </div>
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Domain reload &rarr; Detector fires</strong><br>
+      After compilation, Unity performs a domain reload. The <code>[InitializeOnLoad]</code> attribute on
+      <code>AttributeForgeDetector</code> causes it to run automatically. It calls
+      <code>Type.GetType("SimpleForgeFramework.SimpleModifierAssetBase, SimpleModifierSystem.Runtime")</code>
+      to probe for SAF&rsquo;s modifier types.
+    </div>
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Define symbol added</strong><br>
+      SAF types are found. The detector adds <code>SIMPLE_ATTRIBUTE_FORGE</code> to
+      <code>Player Settings &rarr; Scripting Define Symbols</code>. It also populates
+      <code>SAFBridge</code> with the resolved <code>ModifierAssetBaseType</code> and builds a
+      <code>GetModifierMetadata</code> delegate via reflection.
+    </div>
+    <div class="step-container">
+      <span class="step-number">4</span>
+      <strong>Recompilation &rarr; SAF features appear</strong><br>
+      The new define triggers another compilation. Editor code gated behind
+      <code>SAFBridge.IsAvailable</code> checks now activates. The Modifiers section appears in
+      the Enemy Forge wizard, and generated editors gain modifier ObjectFields.
+    </div>
+
+    <h3>Removing SAF</h3>
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Delete the SAF package</strong><br>
+      Remove Simple Attribute Forge from your project. Unity detects the missing scripts and triggers
+      compilation.
+    </div>
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Domain reload &rarr; Detector fires again</strong><br>
+      The same <code>[InitializeOnLoad]</code> detector runs. This time,
+      <code>Type.GetType()</code> returns <code>null</code> &mdash; SAF types are no longer present.
+    </div>
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Define symbol removed</strong><br>
+      The detector removes <code>SIMPLE_ATTRIBUTE_FORGE</code> from the scripting defines. It also clears
+      all <code>SAFBridge</code> properties (sets <code>ModifierAssetBaseType</code> and
+      <code>GetModifierMetadata</code> to null).
+    </div>
+    <div class="step-container">
+      <span class="step-number">4</span>
+      <strong>Recompilation &rarr; Zero errors</strong><br>
+      The removed define causes another compilation. All SAF-gated editor code is excluded. The Modifiers
+      sections disappear from the wizard. <strong>No compilation errors occur</strong> because modifiers
+      are stored as plain <code>ScriptableObject[]</code> in runtime types (see below).
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SAF BRIDGE -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="the-safbridge-pattern">The SAFBridge Pattern</h2>
+    <p>Simple Enemy Forge never has a hard assembly reference to Simple Attribute Forge. Instead, all editor
+      code accesses SAF through a static bridge class:</p>
+
+    <table>
+      <tr>
+        <th>Component</th>
+        <th>Role</th>
+      </tr>
+      <tr>
+        <td><code>AttributeForgeDetector</code></td>
+        <td><code>[InitializeOnLoad]</code> class that probes for SAF types via
+          <code>Type.GetType()</code>. If found, populates <code>SAFBridge</code> with resolved types and
+          a reflection-built metadata delegate. If not found, clears everything. Also manages the
+          <code>SIMPLE_ATTRIBUTE_FORGE</code> define symbol.</td>
+      </tr>
+      <tr>
+        <td><code>SAFBridge</code></td>
+        <td>Static class with properties: <code>ModifierAssetBaseType</code> (System.Type),
+          <code>GetModifierMetadata</code> (delegate that extracts name, description, tag, duration,
+          effects from a modifier SO), and <code>IsAvailable</code> (bool).
+          All wizard and editor code checks <code>SAFBridge.IsAvailable</code> before showing modifier UI.</td>
+      </tr>
+    </table>
+
+    <p>This pattern means:</p>
+    <ul>
+      <li>No <code>using SimpleForgeFramework;</code> statements in the main editor code</li>
+      <li>No assembly definition references to SAF assemblies</li>
+      <li>No conditional assemblies that might fail to recompile</li>
+      <li>Clean compilation in both directions (install and remove)</li>
+    </ul>
+
+    <div class="info">
+      <strong>Why not conditional assemblies?</strong> A separate assembly with
+      <code>defineConstraints</code> and hard <code>using</code> references to SAF would seem simpler,
+      but it creates a dangerous edge case: if SAF is deleted while the define symbol still lingers, the
+      conditional assembly tries to compile with missing references, causing errors that prevent the
+      <code>[InitializeOnLoad]</code> detector from running &mdash; leaving the project stuck. The
+      reflection-based SAFBridge pattern avoids this entirely.
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- RUNTIME VS EDITOR -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="runtime-vs-editor-behavior">Runtime vs. Editor Behavior</h2>
+    <p>SAF integration is split into two layers: unconditional runtime types that always compile, and
+      conditional editor code that only activates when SAF is present.</p>
+
+    <h3>Always Compiled (Unconditional)</h3>
+    <p>The <code>SimpleEnemyDefinition</code> struct in the runtime namespace always includes:</p>
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Purpose</th>
+      </tr>
+      <tr>
+        <td><code>modifiers</code></td>
+        <td><code>ScriptableObject[]</code></td>
+        <td>Array of modifier references (SAF modifier assets when available)</td>
+      </tr>
+    </table>
+    <p>Because modifiers are stored as <code>ScriptableObject[]</code> (not a SAF-specific type), the
+      generated database class always compiles &mdash; the field exists whether SAF is installed or not.
+      This is what makes the install/remove cycle error-free.</p>
+
+    <h3>Conditional (Editor Only)</h3>
+    <p>The following editor features are gated behind <code>SAFBridge.IsAvailable</code> runtime checks
+      and only activate when SAF is installed:</p>
+    <ul>
+      <li>The &ldquo;Simple Attribute Forge Integration&rdquo; section in Enemy Forge Step 1</li>
+      <li>Modifier ReorderableList UI in Enemy Forge Step 3</li>
+      <li>Modifier data sections in schema export (Full JSON, Light JSON, Markdown)</li>
+      <li>Modifier ObjectField sections in generated custom editors (uses runtime <code>Type.GetType()</code>
+        for ObjectField type filtering &mdash; auto-adapts when SAF is installed/uninstalled without regeneration)</li>
+    </ul>
+    <p>When SAF is removed, these sections simply disappear. The wizard reverts to its base feature set
+      with no visible errors or broken UI.</p>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- GENERATED DB BEHAVIOR -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="generated-database-behavior">Generated Database Behavior</h2>
+    <p>Understanding how generated databases behave across SAF install/remove cycles:</p>
+
+    <h3>Generated With SAF Installed</h3>
+    <p>When you generate an Enemy Database while SAF is available and modifiers are assigned:</p>
+    <ul>
+      <li>Each enemy&rsquo;s <code>modifiers</code> array holds references to modifier <code>.asset</code> files</li>
+      <li>The generated custom editor shows modifier ObjectFields filtered to SAF modifier assets</li>
+    </ul>
+
+    <h3>After Removing SAF</h3>
+    <ul>
+      <li><strong>The generated database still compiles</strong> &mdash; <code>ScriptableObject[]</code> is
+        an unconditional Unity type</li>
+      <li><strong>Existing references are preserved</strong> in the <code>.asset</code> file &mdash; Unity
+        serializes ScriptableObject references regardless of the asset&rsquo;s type</li>
+      <li><strong>The custom editor hides the Modifiers section</strong> &mdash; you won&rsquo;t see modifiers
+        in the Inspector, but the data is still there in the serialized asset</li>
+      <li><strong>Modifier references become null</strong> if the modifier <code>.asset</code> files were
+        removed along with SAF</li>
+    </ul>
+
+    <h3>Regenerating Without SAF</h3>
+    <p>If you open the Enemy Forge wizard and regenerate <strong>without</strong> SAF installed:</p>
+    <ul>
+      <li>The wizard has no modifier UI, so no modifiers can be assigned</li>
+      <li>Generated enemies will have <strong>empty</strong> modifiers arrays</li>
+      <li>The previous <code>.asset</code> data is overwritten with the new (empty) data</li>
+      <li>If you want to preserve modifier data, <strong>do not regenerate</strong> after removing SAF</li>
+    </ul>
+
+    <div class="success">
+      <strong>Safe round-trip:</strong> Install SAF &rarr; generate with modifiers &rarr; remove SAF
+      &rarr; everything compiles &rarr; reinstall SAF &rarr; data still in the asset. As long as you don&rsquo;t
+      regenerate while SAF is absent, your modifier data survives the round-trip.
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TROUBLESHOOTING -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="troubleshooting">Troubleshooting</h2>
+
+    <h3>SAF features not appearing after import</h3>
+    <ul>
+      <li><strong>Check installation</strong> &mdash; Ensure Simple Attribute Forge is imported in the same
+        project (not a different project or a Package Manager reference to a missing path)</li>
+      <li><strong>Check the define symbol</strong> &mdash; Open
+        <code>Player Settings &rarr; Scripting Define Symbols</code> and verify
+        <code>SIMPLE_ATTRIBUTE_FORGE</code> is listed. If not, the detector may not have run yet.</li>
+      <li><strong>Force a recompile</strong> &mdash; Try <code>Assets &rarr; Reimport All</code> or make a
+        trivial edit to any script to trigger compilation and a domain reload.</li>
+      <li><strong>Check the Console</strong> &mdash; If SAF itself has compilation errors, the detector
+        cannot find its types. Fix any SAF errors first.</li>
+    </ul>
+
+    <h3>SAF features not disappearing after removal</h3>
+    <ul>
+      <li><strong>Check the define symbol</strong> &mdash; If <code>SIMPLE_ATTRIBUTE_FORGE</code> is still in
+        <code>Scripting Define Symbols</code> after deleting SAF, remove it manually and recompile.</li>
+      <li><strong>Force a domain reload</strong> &mdash; The detector runs on domain reload. If Unity
+        didn&rsquo;t trigger one, reimport a script or restart Unity.</li>
+    </ul>
+
+    <h3>Modifier references lost after regeneration</h3>
+    <ul>
+      <li>Modifier fields store Unity object references to <code>.asset</code> files. These references
+        survive regeneration as long as the modifier assets still exist at the same paths.</li>
+      <li>If modifier assets were moved or deleted, re-assign them in the generated Inspector editor.</li>
+      <li>Modifier references <strong>cannot</strong> be set via JSON import &mdash; they must be assigned
+        manually via drag-and-drop in the wizard or the generated editor.</li>
+    </ul>
+
+    <h3>Compilation errors after removing SAF</h3>
+    <p>This should never happen if Simple Enemy Forge is the only package using SAF. If you see errors:</p>
+    <ul>
+      <li>Check that <code>SIMPLE_ATTRIBUTE_FORGE</code> was removed from Scripting Define Symbols</li>
+      <li>Check for other packages or custom scripts that may have hard references to SAF types</li>
+      <li>Ensure you deleted the entire SAF package, not just parts of it (partial deletion can leave
+        broken assembly definitions)</li>
+    </ul>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="templates.html">&larr; Templates</a>
+    <a href="sif-integration.html">SIF Integration &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

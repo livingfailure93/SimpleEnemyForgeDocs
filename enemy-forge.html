@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enemy Forge - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html" class="active">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Enemy Forge
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#the-dynamic-property-system">The Dynamic Property System</a></li>
+        <li><a href="#genre-templates">Genre Templates</a></li>
+        <li><a href="#step-1-setup">Step 1 &mdash; Setup</a></li>
+        <li><a href="#step-2-definitions">Step 2 &mdash; Definitions</a></li>
+        <li><a href="#step-3-enemies">Step 3 &mdash; Enemies</a></li>
+        <li><a href="#step-4-settings">Step 4 &mdash; Settings</a></li>
+        <li><a href="#step-5-generate">Step 5 &mdash; Generate</a></li>
+        <li><a href="#what-gets-generated">What Gets Generated</a></li>
+        <li><a href="#runtime-data-structures">Runtime Data Structures</a></li>
+        <li><a href="#tips-and-best-practices">Tips &amp; Best Practices</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       INTRODUCTION
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h1>Enemy Forge Wizard</h1>
+    <p>The Enemy Forge is the foundation wizard of the entire Simple Enemy Forge ecosystem. Every enemy you
+      create here becomes available to Squad Forge (as squad members), Spawn Forge (as spawn entries),
+      Scaling Forge (as scaling targets), Wave Forge (as wave entries), Behavior Forge (as behavior subjects),
+      and Faction Forge (as faction members). The Enemy Forge is always your starting point &mdash; define
+      your enemies once, use them everywhere.</p>
+
+    <p>Open the wizard via <code>Window &rsaquo; Simple Enemy Forge &rsaquo; Enemy Forge Wizard</code>. It
+      walks you through a <strong>5-step process</strong> to define your enemy properties, create enemies,
+      configure output paths, and generate a complete database with type-safe enums and a custom Inspector
+      editor.</p>
+
+    <p>The wizard produces a ScriptableObject-based enemy database that is fully data-driven. Nothing is
+      hardcoded &mdash; there is no built-in "HP" stat, no predefined "Rank" dropdown, no assumed
+      "Aggro Range" field. You define every property your enemies need using four flexible types, and the
+      system works for any genre: RPG, soulslike, survival horror, tower defense, sci-fi, RTS, or anything
+      else you can imagine.</p>
+
+    <div class="info">
+      <strong>The 5 Steps:</strong> Setup &rarr; Definitions &rarr; Enemies &rarr; Settings &rarr; Generate.
+      You can move freely between steps using the tab bar at the top of the wizard window. Each step validates
+      its input and shows errors or warnings in real time.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       DYNAMIC PROPERTY SYSTEM
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="the-dynamic-property-system">The Dynamic Property System</h2>
+    <p>At the heart of the Enemy Forge is a <strong>dynamic property system</strong> that lets you define
+      the exact shape of your enemy data. Rather than working around a rigid, genre-specific schema, you
+      build a property system that matches your game perfectly. A fantasy RPG might need "Enemy Type"
+      and "Base HP"; a soulslike might need "Poise" and "Stagger Threshold"; a tower defense might need
+      "Speed" and "Armor Type". The Enemy Forge handles all of these through four property types.</p>
+
+    <table>
+      <tr>
+        <th>Property Type</th>
+        <th>What It Is</th>
+        <th>Stored As</th>
+        <th>Example</th>
+      </tr>
+      <tr>
+        <td><strong>Category</strong></td>
+        <td>A dropdown menu. Each category has a label and a list of entries the user picks from.
+          Can be <strong>single-select</strong> (pick one value) or <strong>multi-select</strong>
+          (pick multiple values via checkboxes).</td>
+        <td><code>int[]</code> / <code>SimpleIntArray[]</code></td>
+        <td>"Enemy Type" with entries [Humanoid, Undead, Beast, Dragon], "Rank" with entries [Minion, Elite, Boss]</td>
+      </tr>
+      <tr>
+        <td><strong>Flag</strong></td>
+        <td>A boolean on/off toggle with a configurable default value. Flags are perfect for binary
+          properties that either apply to an enemy or do not.</td>
+        <td><code>bool[]</code></td>
+        <td>"Is Boss" (default: false), "Is Flying" (default: false), "Has Shield" (default: false)</td>
+      </tr>
+      <tr>
+        <td><strong>Numeric</strong></td>
+        <td>A number value with min/max constraints. Can be a <strong>single value</strong> or a
+          <strong>range</strong> (stores both a min and max value). Can be <strong>integer</strong> or
+          <strong>float</strong>.</td>
+        <td><code>float[]</code></td>
+        <td>"HP" (integer, 1&ndash;99999, default 100), "Aggro Range" (float, 0.0&ndash;50.0, default 10.0), "XP Reward" (integer, 0&ndash;9999)</td>
+      </tr>
+      <tr>
+        <td><strong>Text</strong></td>
+        <td>A free-form string field with a <strong>lineCount</strong> hint (1&ndash;6) that controls UI
+          height. <code>lineCount=1</code> renders as a single-line field;
+          <code>lineCount=2+</code> renders as a multiline text area.</td>
+        <td><code>string[]</code></td>
+        <td>"Lore" (lineCount: 3), "Weakness Hints" (lineCount: 2), "Battle Cry" (lineCount: 1)</td>
+      </tr>
+    </table>
+
+    <p>Internally, each enemy stores <strong>parallel arrays</strong> whose indices map to the definitions
+      you create in Step 2. For example, if you define three categories &mdash; "Enemy Type" at index 0,
+      "Rank" at index 1, and "Element" at index 2 &mdash; then every enemy has a
+      <code>categoryValues[]</code> array of length 3, where <code>categoryValues[0]</code> holds the
+      Enemy Type selection, <code>categoryValues[1]</code> holds the Rank selection, and so on. The same
+      pattern applies to flags, numerics, and texts.</p>
+
+    <div class="info">
+      <strong>How it works at runtime:</strong> The generated database includes metadata arrays
+      (<code>CategoryLabels</code>, <code>FlagNames</code>, <code>NumericNames</code>,
+      <code>TextNames</code>, and entry arrays for each category) so that property indices always resolve
+      to human-readable names. You never need to remember that "index 2" means "Element" &mdash; the
+      database tells you.
+    </div>
+
+    <p>This architecture means you can add, remove, or reorder property definitions at any time during
+      development. When you add a new category, the <code>SyncAllEnemiesWithDefinitions()</code> method
+      automatically extends every enemy's arrays to match. When you remove a property, the arrays shrink.
+      The wizard keeps your data in sync so you never end up with mismatched array lengths.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       GENRE TEMPLATES
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="genre-templates">Genre Templates</h2>
+    <p>Step 1 of the wizard offers a <strong>template dropdown</strong> that pre-populates your property
+      definitions with genre-appropriate categories, flags, numerics, and texts. Templates are a starting
+      point &mdash; you can freely modify, add, or remove any property after applying a template. They are
+      designed to save you the work of researching what properties a typical game in that genre needs.</p>
+
+    <p>Each template also includes <strong>example enemies</strong> that demonstrate realistic property
+      values. These examples serve as reference data for AI content generation &mdash; when you export your
+      schema, AI models can see how properties are used in practice and generate consistent, well-structured
+      enemies.</p>
+
+    <table>
+      <tr>
+        <th>Template</th>
+        <th>Categories</th>
+        <th>Flags</th>
+        <th>Numerics</th>
+        <th>Texts</th>
+        <th>Examples</th>
+        <th>Highlights</th>
+      </tr>
+      <tr>
+        <td><strong>None (Start Fresh)</strong></td>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+        <td>0</td>
+        <td>Blank canvas &mdash; define everything from scratch</td>
+      </tr>
+      <tr>
+        <td><strong>Generic RPG</strong></td>
+        <td>4</td>
+        <td>6</td>
+        <td>10</td>
+        <td>2</td>
+        <td>3</td>
+        <td>Enemy Type, Rank, Element, base stats (HP, ATK, DEF, SPD)</td>
+      </tr>
+      <tr>
+        <td><strong>Soulslike</strong></td>
+        <td>4</td>
+        <td>5</td>
+        <td>15</td>
+        <td>3</td>
+        <td>3</td>
+        <td>Poise, stagger threshold, weakness system, attack patterns</td>
+      </tr>
+      <tr>
+        <td><strong>Survival / Horror</strong></td>
+        <td>5</td>
+        <td>8</td>
+        <td>12</td>
+        <td>2</td>
+        <td>3</td>
+        <td>Detection range, stealth modifier, fear factor, mutation tier</td>
+      </tr>
+      <tr>
+        <td><strong>Tower Defense</strong></td>
+        <td>4</td>
+        <td>6</td>
+        <td>10</td>
+        <td>1</td>
+        <td>3</td>
+        <td>Speed, armor type, wave group, path priority</td>
+      </tr>
+      <tr>
+        <td><strong>Sci-Fi / Shooter</strong></td>
+        <td>5</td>
+        <td>5</td>
+        <td>14</td>
+        <td>2</td>
+        <td>3</td>
+        <td>Shield type, tech level, faction allegiance, energy weapon resist</td>
+      </tr>
+      <tr>
+        <td><strong>RTS / Strategy</strong></td>
+        <td>6</td>
+        <td>8</td>
+        <td>16</td>
+        <td>2</td>
+        <td>4</td>
+        <td>Unit class, population cost, build time, supply cap</td>
+      </tr>
+    </table>
+
+    <p>All templates use <strong>generic, non-trademarked terminology</strong> and are safe for commercial
+      use. No template references specific game names, trademarked abilities, or copyrighted content.</p>
+
+    <div class="warning">
+      <strong>Switching templates clears existing definitions.</strong> When you select a new template, a
+      confirmation dialog appears before any definitions are replaced. If you select "None (Start Fresh)"
+      while definitions exist, you will be asked "Clear Definitions?" before proceeding. If you have already
+      customized your properties, consider exporting your schema first as a backup before switching templates.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       STEP 1 - SETUP
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="step-1-setup">Step 1 &mdash; Setup</h2>
+    <p>The Setup step configures the basic identity of your enemy database. Everything you set here
+      determines the names of the generated files, the C# namespace they live in, and which genre template
+      (if any) pre-populates your property definitions. Take a moment to choose meaningful names &mdash;
+      they will appear throughout your codebase once generation is complete.</p>
+
+    <h3>Database Configuration</h3>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Database Name</strong><br>
+      A unique name for your enemy database (e.g., "GameEnemies", "DungeonMonsters"). This must be a valid
+      C# identifier &mdash; letters, numbers, and underscores only, and it cannot start with a number. The
+      database name is used as part of the generated asset file name.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Namespace (Optional)</strong><br>
+      The C# namespace for all generated scripts (e.g., "MyGame.Enemies", "RPG.Monsters"). If provided, all
+      generated classes and enums are wrapped in this namespace, which is useful for avoiding naming
+      collisions in larger projects. Leave this empty to generate code in the global namespace.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Class Prefix</strong><br>
+      A short identifier (e.g., "Dungeon", "Fantasy", "SciFi") used to name all generated files. This
+      prefix is prepended to every generated class name using PascalCase. For example, a prefix of
+      <code>Dungeon</code> generates <code>DungeonType.cs</code>, <code>DungeonDatabase.cs</code>,
+      <code>Editor/DungeonDatabaseEditor.cs</code>, and <code>DungeonDatabase.asset</code>. The prefix
+      must be a valid C# identifier if provided.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">4</span>
+      <strong>Append Suffix</strong><br>
+      A toggle that inserts a configurable suffix between the class prefix and the type name. When
+      enabled, a text field appears where you can type the suffix (e.g., "Enemy"). With prefix
+      <code>MyGame</code> and suffix <code>Enemy</code>, the generated names become
+      <code>MyGameEnemyType.cs</code>, <code>MyGameEnemyDatabase.cs</code>, and
+      <code>MyGameEnemyDatabase.asset</code>. This is useful when you want generated names to be more
+      descriptive without making the prefix itself long.
+    </div>
+
+    <h3>Template Selection</h3>
+
+    <p>Below the database configuration, you will find the <strong>Template Selection</strong> section.
+      Choose a genre template from the dropdown to pre-populate your definitions with genre-appropriate
+      properties, or select <strong>None (Start Fresh)</strong> to define everything from scratch. When a
+      template is selected, the wizard displays a description of the template, the number of categories,
+      flags, numerics, texts, and example enemies it includes. Templates can be freely modified after
+      selection &mdash; they are a starting point, not a constraint.</p>
+
+    <h3>Simple Attribute Forge Integration</h3>
+
+    <p>If the <strong>Simple Attribute Forge</strong> package is installed in your project, an additional
+      section appears in Step 1 titled "Simple Attribute Forge Integration". When SAF is detected, enemies
+      gain the ability to reference <strong>modifier assets</strong> &mdash; ScriptableObject references to
+      modifier assets created with Simple Attribute Forge's Modifier Wizard. These modifiers represent
+      buffs, debuffs, or status effects that the enemy can apply to the player (e.g., a "Poison" modifier
+      on a snake enemy, a "Burning" modifier on a fire elemental).</p>
+
+    <div class="info">
+      <strong>SAF integration is lighter for enemies than for items.</strong> Unlike Simple Item Forge
+      (which uses SAF for requirements, stat bonuses, and modifiers), Simple Enemy Forge only uses SAF for
+      <strong>modifier references</strong>. Enemies do not have attribute requirements or stat bonuses &mdash;
+      they have their own dynamic numeric properties for stats like HP, Attack, and Defense. For full details
+      on the detection lifecycle and what happens when SAF is installed or removed, see the
+      <a href="saf-integration.html"><strong>SAF Integration</strong></a> page.
+    </div>
+
+    <h3>Simple Item Forge Integration</h3>
+
+    <p>If the <strong>Simple Item Forge</strong> package is installed in your project, an additional section
+      appears that enables <strong>loot table linking</strong>. Each enemy can be assigned a
+      <code>lootTableCode</code> that references a loot table from SIF's Loot Forge. This creates a direct
+      connection between enemies and their drop tables &mdash; when an enemy is defeated, your game logic
+      can look up the enemy's loot table code and roll against it to determine item drops.</p>
+
+    <div class="info">
+      <strong>SIF is optional.</strong> The Enemy Forge works perfectly without Simple Item Forge installed.
+      You can add or remove SIF at any time with zero compilation errors. The loot table fields are always
+      present in the runtime struct but only populated when SIF is linked. For full details, see the
+      <a href="sif-integration.html"><strong>SIF Integration</strong></a> page.
+    </div>
+
+    <h3>Generated Names Preview</h3>
+
+    <p>The bottom of Step 1 shows a <strong>Generated Names Preview</strong> that reflects your current
+      configuration. Based on your class prefix (and suffix, if enabled), it displays three generated
+      names: the Enum (<code>{GP}Type</code>), the Database (<code>{GP}Database</code>), and the Asset
+      (<code>{GP}Database.asset</code>). The custom editor name is not shown here. This lets you verify
+      your naming before proceeding.</p>
+
+    <h3>Validation</h3>
+
+    <p>A validation panel at the very bottom checks your configuration in real time. It reports errors
+      (empty database name, invalid C# identifiers) and warnings (empty namespace, existing files that
+      will be overwritten). You cannot proceed to the next step until all errors are resolved.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       STEP 2 - DEFINITIONS
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="step-2-definitions">Step 2 &mdash; Definitions</h2>
+    <p>This is where you design the "shape" of your enemy data. Every property you define here becomes
+      available on every enemy in Step 3. If you selected a genre template in Step 1, the definitions
+      will already be populated &mdash; you can modify, add, or remove any of them. If you started fresh,
+      this step begins empty and you build your property system from scratch.</p>
+
+    <p>Each section uses a <strong>ReorderableList</strong> with drag-and-drop reordering and a
+      <strong>count field in the header</strong> for quick bulk creation. Type a number into the count
+      field and press Enter to instantly create that many entries, which you can then fill in.</p>
+
+    <h3>Categories</h3>
+    <p>Categories are dropdown menus your enemies will use. They are the most structured property type,
+      ideal for classification and filtering. Each category definition has three components:</p>
+
+    <ul>
+      <li><strong>Label</strong> &mdash; The display name shown in the UI (e.g., "Enemy Type", "Rank",
+        "Element", "Movement Type")</li>
+      <li><strong>Entries</strong> &mdash; The list of options the user picks from. Each entry is a string
+        (e.g., "Humanoid", "Undead", "Beast"). Entries are displayed in a nested ReorderableList within
+        each category, so you can drag to reorder them. The count field in the entries header lets you
+        create many entries at once.</li>
+      <li><strong>Allow Multiple</strong> &mdash; A toggle that changes how the category behaves:
+        <ul>
+          <li><strong>OFF</strong> (default) &mdash; Single-select dropdown. The user picks exactly ONE
+            value. A default entry applies to new enemies. The value is stored as a single integer index.</li>
+          <li><strong>ON</strong> &mdash; Multi-select checkboxes. The user can pick MULTIPLE values
+            simultaneously. There is no single default. The values are stored as an array of selected
+            indices (using <code>SimpleIntArray</code> for Unity serialization).</li>
+        </ul>
+      </li>
+    </ul>
+
+    <p>For example, an "Element" category with Allow Multiple ON and entries [Fire, Ice, Lightning, Poison]
+      lets an enemy have both "Fire" and "Ice" selected simultaneously, which is perfect for dual-element
+      bosses. Meanwhile, an "Enemy Type" category with Allow Multiple OFF ensures every enemy is classified
+      as exactly one type.</p>
+
+    <h3>Flags</h3>
+    <p>Flags are boolean on/off toggles. They are the simplest property type, perfect for binary states
+      that either apply to an enemy or do not. Each flag definition has two components:</p>
+
+    <ul>
+      <li><strong>Name</strong> &mdash; The display name (e.g., "Is Boss", "Is Flying", "Is Undead",
+        "Has Shield", "Can Summon")</li>
+      <li><strong>Default Value</strong> &mdash; The initial on/off state for newly created enemies. Most
+        flags default to <code>false</code>, but you might want a flag like "Is Hostile" to default to
+        <code>true</code>.</li>
+    </ul>
+
+    <p>In Step 3, flags appear as a vertical list of toggle checkboxes (one flag per row, full-width
+      ToggleLeft). They are also useful for Behavior Forge conditions &mdash; a behavior rule might check
+      "Is Flying" to determine whether to use a ground attack or aerial attack pattern.</p>
+
+    <h3>Numerics</h3>
+    <p>Numeric properties store number values with configurable constraints. They are the most versatile
+      property type, handling everything from HP to aggro range to XP rewards. Each numeric definition has
+      these components:</p>
+
+    <ul>
+      <li><strong>Name</strong> &mdash; The display name (e.g., "HP", "Attack", "Defense", "Aggro Range",
+        "XP Reward")</li>
+      <li><strong>Type</strong> &mdash; <strong>Integer</strong> or <strong>Float</strong>. Integer
+        properties show IntField in the editor; float properties show FloatField. Choose integer for
+        whole numbers like HP, damage, or XP. Choose float for decimal values like speed multipliers,
+        aggro range, or critical chance.</li>
+      <li><strong>Is Range</strong> &mdash; When OFF, the property stores a single value. When ON, the
+        property stores a <strong>min/max pair</strong>, which is useful for damage ranges (e.g., "10-25
+        damage"), patrol distances, or any property that naturally varies between two bounds. Range values
+        are stored in two parallel arrays: <code>numericValues[]</code> for the min and
+        <code>numericRangeMaxValues[]</code> for the max.</li>
+      <li><strong>Min / Max Constraints</strong> &mdash; Hard limits that the value(s) must stay within.
+        For example, "HP" might be constrained to 1&ndash;99999, while "Critical Chance" might be
+        constrained to 0.0&ndash;1.0. These constraints are enforced in the wizard UI with clamped
+        fields.</li>
+      <li><strong>Default Value(s)</strong> &mdash; The starting value for new enemies. For range properties,
+        there is a default min and a default max.</li>
+    </ul>
+
+    <h3>Texts</h3>
+    <p>Text properties store free-form string content. They are ideal for lore, weakness hints, battle cries,
+      ability descriptions, or any content that does not fit neatly into a category, flag, or number. Each
+      text definition has two components:</p>
+
+    <ul>
+      <li><strong>Name</strong> &mdash; The display name (e.g., "Lore", "Weakness Hints", "Battle Cry",
+        "Special Ability")</li>
+      <li><strong>Line Count</strong> (1&ndash;6) &mdash; Controls the UI height of the text field in
+        Step 3 and in the generated custom editor. A lineCount of <code>1</code> renders a compact
+        single-line <code>TextField</code>. A lineCount of <code>2</code> or higher renders a multiline
+        <code>TextArea</code> whose height scales with the lineCount value. Use <code>1</code> for
+        short labels like "Battle Cry" or "Patrol Zone". Use <code>3</code> or higher for longer content
+        like "Lore" or "Combat Strategy Notes".</li>
+    </ul>
+
+    <h3>Schema Export / Import</h3>
+    <p>At the top of Step 2, four buttons provide the Schema Export/Import system for AI-assisted
+      content generation:</p>
+
+    <ul>
+      <li><strong>Export Full JSON</strong> &mdash; Exports a comprehensive JSON file containing all
+        definitions, all existing enemies, comprehensive AI instructions (what it can do, what it cannot do,
+        property guidance, balance tips, ecosystem overview), and SAF modifier data plus SIF loot table data
+        if available. This is the most complete export &mdash; an AI model receiving this file has everything
+        it needs to generate enemies that perfectly match your property system.</li>
+      <li><strong>Export Light JSON</strong> &mdash; Exports definitions and instructions only, with an
+        empty enemies array and no integration data. The instructions tell the AI to ask you for context
+        before generating. This mode is much smaller and useful when you want the AI to be interactive
+        rather than just filling in data.</li>
+      <li><strong>Export Markdown</strong> &mdash; Exports a human-readable Markdown document ideal for
+        pasting directly into ChatGPT, Claude, or any LLM chat interface. Contains the same information
+        as Full JSON but formatted as tables, bullet points, and code blocks for easy reading.</li>
+      <li><strong>Import Schema (JSON)</strong> &mdash; Reads a JSON file and populates both definitions and
+        enemies. Supports the schema format produced by the export buttons. The import system validates
+        enemy codes, maps category/flag/numeric values by name, detects duplicates, and reports skip
+        reasons for any entries that fail validation. After import, a popup shows the count of imported
+        and skipped enemies.</li>
+    </ul>
+
+    <p>See the <a href="schema-export.html">AI Workflow</a> page for the full schema export/import guide,
+      including the exact JSON format, tips for working with AI models, and the phased generation
+      workflow.</p>
+
+    <div class="info">
+      <strong>Schema version:</strong> The current schema version is 1.0. The schema includes a
+      <code>schemaInfo</code> section with version, generation timestamp, template tracking (whether the
+      template was modified and what changed), and a structure guide explaining each section. The
+      <code>definitions</code> section contains all four property type arrays with their full metadata
+      (labels, entries, defaults, constraints).
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       STEP 3 - ENEMIES
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="step-3-enemies">Step 3 &mdash; Enemies</h2>
+    <p>This is where you create and edit your enemies using the properties defined in Step 2. The interface
+      uses a <strong>split-panel layout</strong> with an enemy list on the left and the enemy editor on the
+      right. Select an enemy from the list to view and edit its properties. The wizard provides a rich set
+      of tools for searching, filtering, sorting, and bulk-editing enemies.</p>
+
+    <h3>Left Panel &mdash; Enemy List (280px)</h3>
+    <p>The left panel contains the master enemy list with several tools above it:</p>
+
+    <ul>
+      <li><strong>Search bar + Find button</strong> &mdash; Type a search term to filter enemies by name or
+        code. The status text shows the match count (e.g., "12 matches of 87"). Click the
+        <strong>Find</strong> button to cycle through matching enemies one by one, automatically selecting
+        and scrolling to each match.</li>
+      <li><strong>Category filter</strong> &mdash; Two dropdown menus that work together. The first
+        dropdown selects which category to filter by (e.g., "Enemy Type", "Rank"). The second dropdown
+        selects which specific value within that category to show (e.g., "Undead", "Boss"). Only enemies
+        matching the selected category value are displayed. Both dropdowns include an "(All)" option to
+        show everything.</li>
+      <li><strong>Sort dropdown</strong> &mdash; Five options: None (original order), Name A-Z, Name Z-A,
+        Code A-Z, Code Z-A. Sorting reorders the actual enemy data for consistent ordering.</li>
+      <li><strong>Multi-select toolbar</strong> &mdash; A row of bulk operation buttons:
+        <ul>
+          <li><strong>Select All</strong> toggle &mdash; Selects or deselects all currently visible
+            (filtered) enemies</li>
+          <li><strong>Delete</strong> button &mdash; Deletes all selected enemies after a confirmation
+            dialog</li>
+          <li><strong>Duplicate</strong> button &mdash; Duplicates all selected enemies, appending
+            " (Copy)" to each name and "_COPY" to each code</li>
+          <li><strong>Set Icon</strong> button &mdash; Opens a sprite picker to assign the same icon to
+            all selected enemies at once. This is invaluable for batch icon assignment &mdash; select all
+            undead enemies, click Set Icon, pick a placeholder sprite.</li>
+        </ul>
+      </li>
+      <li><strong>Status bar</strong> &mdash; Shows "Showing X of Y | Z selected" at the bottom of the
+        list area, giving you a quick count of visible enemies, total enemies, and selected enemies.</li>
+      <li><strong>ReorderableList</strong> &mdash; The enemy list itself supports drag-and-drop reordering
+        and has a count field in the header for quick bulk creation. Each enemy row shows a checkbox
+        (for multi-select) and the enemy name. The <code>[+]</code> button at the bottom adds a new empty
+        enemy.</li>
+      <li><strong>Pagination</strong> &mdash; A "Show All" toggle (on by default) controls pagination. When
+        unchecked, enemies are paginated with a configurable "Per Page" count and page navigation buttons
+        (<code>[&lt;] Page X of Y [&gt;]</code>). This keeps the list responsive with large databases.</li>
+    </ul>
+
+    <h3>Right Panel &mdash; Enemy Editor</h3>
+    <p>Select an enemy from the list to edit it in the right panel. The editor shows all of the enemy's
+      properties organized into collapsible sections:</p>
+
+    <h4>Identity Section (Always Visible)</h4>
+    <ul>
+      <li><strong>Name</strong> &mdash; The display name of the enemy (e.g., "Goblin Warrior", "Shadow Drake").
+        This is the name shown in-game.</li>
+      <li><strong>Code</strong> &mdash; The unique identifier used in code (e.g., <code>GOBLIN_WARRIOR</code>,
+        <code>SHADOW_DRAKE</code>). Codes must be valid C# identifiers and are typically written in
+        UPPER_SNAKE_CASE. The <strong>Auto</strong> button next to the code field converts the enemy name
+        to UPPER_SNAKE_CASE automatically, handling spaces, invalid characters, and leading digits.</li>
+      <li><strong>Description</strong> &mdash; A TextArea for the enemy's description or lore text.</li>
+      <li><strong>Icon</strong> &mdash; A Sprite ObjectField for the enemy's portrait or sprite, shown with
+        a 70x70 preview thumbnail.</li>
+    </ul>
+
+    <h4>Categories Section (Collapsible)</h4>
+    <p>Shows a header with the count (e.g., "Categories (4)") and a foldout arrow. When expanded, each
+      category is displayed according to its Allow Multiple setting:</p>
+    <ul>
+      <li><strong>Single-select</strong> categories show a dropdown menu with all entries</li>
+      <li><strong>Multi-select</strong> categories show a grid of checkboxes, one for each entry</li>
+    </ul>
+    <p>The section is always visible regardless of how many categories exist.</p>
+
+    <h4>Flags Section (Collapsible)</h4>
+    <p>Shows all flags as a <strong>vertical list</strong> of toggle checkboxes &mdash; one flag per row,
+      full-width ToggleLeft. Each toggle is labeled with the flag name. The header shows the count
+      (e.g., "Flags (6)"). If no flags are defined, the section shows "No flags defined." as a
+      placeholder. This is the only section in the wizard that displays a placeholder when its
+      definition count is zero.</p>
+
+    <h4>Numerics Section (Collapsible)</h4>
+    <p>Shows each numeric property with the appropriate field type. Single values display as an IntField
+      or FloatField (depending on the isInteger setting). Range values display with separate Min and Max
+      fields arranged vertically, with the property name as a label above. All values are clamped to
+      the constraints defined in Step 2. The header shows the count (e.g., "Numeric Properties (12)").</p>
+
+    <h4>Texts Section (Collapsible)</h4>
+    <p>Shows each text property with a UI field sized according to lineCount. Properties with
+      <code>lineCount=1</code> display as a single-line TextField. Properties with <code>lineCount=2+</code>
+      display as a multiline TextArea whose height scales with the lineCount value. Text areas with
+      content exceeding the fixed height show an inner scrollbar for overflow. The header shows the count
+      (e.g., "Text Properties (2)").</p>
+
+    <div class="info">
+      <strong>Placeholders in the generated editor:</strong> In the generated custom editor (the Inspector
+      for the ScriptableObject), all four property sections display a placeholder message when their
+      definition count is zero: "No categories defined.", "No flags defined.", "No numeric properties
+      defined.", and "No text properties defined." In the wizard, only the Flags section shows a
+      placeholder.
+    </div>
+
+    <h4>SAF Modifiers Section (Collapsible, Conditional in Wizard)</h4>
+    <p>In the wizard, this section only appears when Simple Attribute Forge is installed (hidden otherwise).
+      In the generated custom editor, the section is always emitted in the code and auto-adapts at
+      runtime via <code>Type.GetType()</code> &mdash; when SAF is installed, the ObjectField uses the
+      correct modifier base type; when SAF is removed, it falls back to <code>ScriptableObject</code>.
+      No regeneration is needed when SAF is installed or uninstalled. It contains a ReorderableList
+      of <strong>modifier references</strong> (stored as <code>ScriptableObject[]</code>). These are Unity
+      asset references that link to modifier assets created with Simple Attribute Forge's Modifier Wizard.
+      Each entry is an ObjectField where you drag and drop a modifier asset. Example: a "Poison" modifier
+      that applies damage over time when the enemy attacks, or a "Slow" modifier that reduces player
+      movement speed. Note that modifiers are Unity object references and cannot be set via JSON import
+      &mdash; they must be assigned manually or via the generated custom editor.</p>
+
+    <h4>SIF Loot Table Section (Collapsible, Conditional in Wizard)</h4>
+    <p>In the wizard, this section only appears when Simple Item Forge is installed (hidden otherwise).
+      In the generated custom editor, the section is always emitted and auto-adapts at runtime via
+      <code>Type.GetType()</code>, just like the SAF section &mdash; no regeneration needed. It contains
+      two fields:</p>
+    <ul>
+      <li><strong>Loot Table Code</strong> &mdash; A string field for the loot table code from SIF's Loot
+        Forge (e.g., "GOBLIN_DROPS", "BOSS_DRAGON_LOOT"). When SIF is detected, this field shows a
+        dropdown populated with available loot table codes from your SIF database.</li>
+      <li><strong>Loot Table</strong> &mdash; An ObjectField for a direct reference to a SIF Loot Database
+        ScriptableObject, provided as a convenience for Inspector-based workflows.</li>
+    </ul>
+
+    <h4>Duplicate Enemy Button</h4>
+    <p>At the bottom of the right panel, a <strong>Duplicate Enemy</strong> button creates a copy of the
+      currently selected enemy with " (Copy)" appended to the name and "_COPY" appended to the code.</p>
+
+    <h3>Inline Validation</h3>
+    <p>The editor validates enemies in real time and shows colored messages directly in the enemy editor:</p>
+    <ul>
+      <li><strong>Error</strong> &mdash; Empty name or code (the enemy cannot be generated without these)</li>
+      <li><strong>Error</strong> &mdash; Code is not a valid C# identifier (must be letters, numbers,
+        underscores; cannot start with a number)</li>
+      <li><strong>Warning</strong> &mdash; Duplicate name or code (two enemies share the same name or the
+        same code, which will cause issues during generation)</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       STEP 4 - SETTINGS
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="step-4-settings">Step 4 &mdash; Settings</h2>
+    <p>Configure where generated files are saved and which files to generate. This step gives you full
+      control over your project's file organization.</p>
+
+    <h3>Output Paths</h3>
+    <p>A single <strong>Output Folder</strong> field with a <strong>Browse</strong> button that opens a
+      folder picker dialog. The path must be within the <code>Assets</code> folder. The default is
+      <code>Assets/Generated/Enemies</code>. Scripts are automatically placed in a <code>Scripts</code>
+      subfolder, the custom editor in a nested <code>Scripts/Editor</code> subfolder, and the asset file
+      in the output folder itself.</p>
+
+    <p>A <strong>Custom Paths</strong> toggle below the output folder reveals separate
+      <strong>Scripts Folder</strong> and <strong>Assets Folder</strong> fields when enabled, each with
+      its own Browse button. This lets you place scripts and data assets in different locations if your
+      project structure requires it. When Custom Paths is disabled, the resolved paths are shown as
+      read-only labels beneath the output folder field.</p>
+
+    <h3>Code Generation Options</h3>
+    <p>Two toggles control which files are generated. Each toggle shows the exact file name that will be
+      created based on your class prefix:</p>
+
+    <table>
+      <tr>
+        <th>Toggle</th>
+        <th>Generates</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><strong>Generate Enum</strong></td>
+        <td><code>{GP}Type.cs</code></td>
+        <td>A C# enum with one entry per enemy code. Provides compile-time safety and IntelliSense
+          support for enemy references in your code. Recommended.</td>
+      </tr>
+      <tr>
+        <td><strong>Generate Database</strong></td>
+        <td><code>{GP}Database.cs</code> + <code>.asset</code></td>
+        <td>The main database class implementing <code>ISimpleEnemyDataSource</code> and the populated
+          data asset. Required for runtime use. Also generates the custom editor
+          (<code>Editor/{GP}DatabaseEditor.cs</code>).</td>
+      </tr>
+    </table>
+
+    <div class="info">
+      <strong>What is {GP}?</strong> GP stands for "Generated Prefix." It is derived from the Class Prefix
+      you set in Step 1. For example, a class prefix of "Dungeon" produces GP = "Dungeon". Files generated:
+      <code>DungeonType.cs</code>, <code>DungeonDatabase.cs</code>, <code>DungeonDatabase.asset</code>,
+      <code>Editor/DungeonDatabaseEditor.cs</code>.
+    </div>
+
+    <h3>File Preview</h3>
+    <p>Below the toggles, a <strong>Generated File Preview</strong> section shows the full list of files
+      that will be created based on your current selections, including their complete paths. Checkmarks
+      indicate which files are enabled. This lets you review exactly what will be written to disk before
+      you proceed to generation.</p>
+
+    <div class="info">
+      <strong>Existing files will be overwritten.</strong> If files with the same names already exist at
+      the target paths, the validation panel warns you. Generation always overwrites &mdash; it does not
+      merge. If you have manually edited a generated file, consider backing it up before regenerating.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       STEP 5 - GENERATE
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="step-5-generate">Step 5 &mdash; Generate</h2>
+    <p>The final step. Review your complete configuration and click <strong>Generate</strong> to create
+      your enemy database. The wizard performs a <strong>two-phase generation process</strong> that handles
+      Unity's domain reload automatically.</p>
+
+    <h3>Generation Summary</h3>
+    <p>A read-only summary panel at the top shows all key metrics at a glance:</p>
+    <ul>
+      <li>Database Name, Namespace, and Template used</li>
+      <li>Total enemy count, category count (with total entries), flag count, numeric count, text count</li>
+      <li>Integration status (SAF enabled with modifier count, SIF enabled with loot table link count)</li>
+    </ul>
+
+    <h3>Files to Generate</h3>
+    <p>A list of every file that will be created, with full paths. This is your final chance to review
+      before committing.</p>
+
+    <h3>Phase 1 &mdash; Script Generation</h3>
+    <p>When you click <strong>Generate</strong>, the wizard writes all C# files to disk:</p>
+
+    <div class="file-tree"><span class="folder">Scripts Path (e.g., Assets/Generated/Enemies/Scripts)/</span>
+├── <span class="cs-file">{GP}Type.cs</span>                    &mdash; Enum of all enemy codes
+├── <span class="cs-file">{GP}Database.cs</span>                &mdash; ScriptableObject with all data
+└── <span class="folder">Editor/</span>
+    └── <span class="cs-file">{GP}DatabaseEditor.cs</span>         &mdash; Custom Inspector editor
+
+<span class="folder">Asset Path (e.g., Assets/Generated/Enemies/Data)/</span>
+└── {GP}Database.asset                   &mdash; Your data</div>
+
+    <p>After writing the files, the wizard saves all wizard data (enemies, definitions, metadata) to a
+      temporary JSON file at <code>Temp/SimpleEnemyForge_PendingAssetData.json</code> and sets a
+      <code>SessionState</code> flag. It then triggers <code>AssetDatabase.Refresh()</code> to compile the
+      new scripts.</p>
+
+    <h3>Phase 2 &mdash; Asset Creation (Automatic)</h3>
+    <p>Unity recompiles the new scripts, which causes a <strong>domain reload</strong>. All static
+      variables are reset, but the SessionState flag and temp file survive. An
+      <code>[InitializeOnLoad]</code> handler detects the pending flag and temp file, then uses
+      <code>EditorApplication.delayCall</code> to wait until Unity is fully ready. A retry loop checks
+      whether the generated database type is loaded, then creates the ScriptableObject asset and populates
+      it with all enemy data and metadata arrays.</p>
+
+    <div class="code-block">Generate clicked
+  &rarr; Write C# scripts to disk
+  &rarr; Save wizard data to Temp/SimpleEnemyForge_PendingAssetData.json
+  &rarr; Set SessionState flag
+  &rarr; AssetDatabase.Refresh()
+  &rarr; Unity compiles new scripts (domain reload &mdash; static state lost)
+  &rarr; [InitializeOnLoad] detects flag + temp file
+  &rarr; EditorApplication.delayCall (wait for Unity to be ready)
+  &rarr; Retry loop checks if generated type is loaded (up to 10 retries)
+  &rarr; CreateDatabaseAsset() &mdash; populate SO with all data
+  &rarr; Cleanup: delete temp file, clear SessionState flag</div>
+
+    <h3>Post-Generation Actions</h3>
+    <p>After successful generation, the wizard displays action buttons:</p>
+    <ul>
+      <li><strong>Open Scripts Folder</strong> &mdash; Opens the generated scripts directory in your file
+        browser</li>
+      <li><strong>Select Database Asset</strong> &mdash; Selects and pings the generated
+        <code>.asset</code> file in the Unity Project window</li>
+      <li><strong>Create New Database</strong> &mdash; Resets the wizard to start fresh for a new database</li>
+    </ul>
+
+    <div class="warning">
+      <strong>Do not close Unity during generation.</strong> The two-phase process requires a domain reload
+      to complete. The wizard persists its state to a temp JSON file and uses SessionState flags to survive
+      the reload, but closing Unity mid-process will abort asset creation. The generated scripts will still
+      be valid &mdash; you can manually create the ScriptableObject asset later.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       GENERATED OUTPUT
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="what-gets-generated">What Gets Generated</h2>
+    <p>The Enemy Forge generates up to 3 script files (depending on your settings in Step 4), plus the
+      data asset. Each file serves a specific purpose in your runtime architecture.</p>
+
+    <h3>{GP}Type.cs &mdash; Enum</h3>
+    <p>A strongly-typed enum with one entry per enemy code. This provides compile-time safety and full
+      IntelliSense support, so you never need to pass raw strings around your codebase. The enum values
+      are generated from the enemy codes you defined in Step 3.</p>
+    <div class="code-block">public enum DungeonType
+{
+    GoblinWarrior,
+    SkeletonArcher,
+    ShadowDrake,
+    AncientLich,
+    // ... one entry per enemy (PascalCase)
+}</div>
+
+    <h3>{GP}Database.cs &mdash; ScriptableObject</h3>
+    <p>A ScriptableObject class that implements <code>ISimpleEnemyDataSource</code>. It contains all enemy
+      data in serialized arrays and metadata arrays for category labels (with entries), flag names, numeric
+      property names, and text property names. This single asset is the complete runtime representation of
+      your enemy database.</p>
+
+    <p>The generated class includes implementations of all <code>ISimpleEnemyDataSource</code> methods:
+      enemy access (<code>GetEnemyByCode</code>, <code>GetEnemyByName</code>), dynamic filtering
+      (<code>GetEnemiesByCategory</code>, <code>GetEnemiesByFlag</code>,
+      <code>GetEnemiesByNumericRange</code>), and metadata queries (<code>GetCategoryLabels</code>,
+      <code>GetCategoryEntries</code>, etc.).</p>
+
+    <h3>Accessing Your Database in Code</h3>
+    <p>The generated database ScriptableObject implements <code>ISimpleEnemyDataSource</code>, which provides
+      all methods you need for enemy access, filtering, and metadata queries. Assign the database asset to a
+      serialized field on your MonoBehaviour or ScriptableObject, then call methods directly:</p>
+    <div class="code-block">// Reference the database via a serialized field
+[SerializeField] private DungeonDatabase dungeonDatabase;
+
+// Access enemies by code string
+var goblin = dungeonDatabase.GetEnemyByCode("GOBLIN_WARRIOR");
+Debug.Log(goblin.Value.name);           // "Goblin Warrior"
+Debug.Log(goblin.Value.description);    // "A ferocious goblin..."
+
+// Filter by category (e.g., category 0 = Enemy Type, entry 2 = Undead)
+var undead = dungeonDatabase.GetEnemiesByCategory(0, 2);
+
+// Filter by flag (e.g., flag 0 = Is Boss)
+var bosses = dungeonDatabase.GetEnemiesByFlag(0, true);
+
+// Filter by numeric range (e.g., numeric 0 = HP, range 500-2000)
+var toughEnemies = dungeonDatabase.GetEnemiesByNumericRange(0, 500f, 2000f);
+
+// Metadata: get property names
+string[] categoryLabels = dungeonDatabase.GetCategoryLabels();
+string[] flagNames = dungeonDatabase.GetFlagNames();
+string[] numericNames = dungeonDatabase.GetNumericNames();</div>
+
+    <p>You can also use the <code>ISimpleEnemyDataSource</code> interface for polymorphic access, which is
+      how the other forges (Squad, Spawn, Wave, etc.) interact with your enemy databases:</p>
+
+    <div class="code-block">ISimpleEnemyDataSource db = dungeonDatabase;
+var allEnemies = db.GetEnemyDefinitions();
+var codes = db.GetEnemyCodes();
+bool hasEnemy = db.HasEnemy("SHADOW_DRAKE");</div>
+
+    <h3>{GP}DatabaseEditor.cs &mdash; Custom Inspector</h3>
+    <p>A custom editor generated alongside your database that replaces Unity's default Inspector (which
+      shows unhelpful "Element 0", "Element 1" labels) with a professional split-panel editor. This editor
+      is placed in an <code>Editor/</code> subfolder so it is automatically excluded from runtime builds.
+      It provides a full-featured editing experience directly in the Inspector window.</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Split Panel Layout</h4>
+        <p>Enemy list on the left (280px), full editor on the right. Select any enemy from the list to
+          view and edit all of its properties with proper field names and types.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Search, Sort &amp; Filter</h4>
+        <p>Search by name or code, sort by Name or Code (A-Z / Z-A), and filter by any category value
+          using two dropdown menus. An X button clears all filters at once.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Multi-Select &amp; Bulk Operations</h4>
+        <p>Per-enemy checkboxes, a Select All toggle, and bulk buttons for Delete Selected, Duplicate
+          Selected, and Set Icon (assign the same sprite to all selected enemies at once).</p>
+      </div>
+      <div class="feature-card">
+        <h4>Pagination</h4>
+        <p>A "Show All" toggle (on by default) controls pagination. When unchecked, enemies are paginated
+          with a configurable "Per Page" count and page navigation buttons
+          (<code>[&lt;] Page X of Y [&gt;]</code>). This keeps the editor responsive with large databases.</p>
+      </div>
+      <div class="feature-card">
+        <h4>All Properties By Name</h4>
+        <p>Every property displays its human-readable name from your definitions &mdash; not array indices.
+          Categories show dropdown menus (or checkbox grids), flags show labeled toggles, numerics show
+          named fields with constraints, and texts show appropriately-sized text areas.</p>
+      </div>
+      <div class="feature-card">
+        <h4>SAF &amp; SIF Sections</h4>
+        <p>The Modifiers section and Loot Table section are always emitted in the generated editor code.
+          They auto-adapt at runtime via <code>Type.GetType()</code>: when SAF or SIF is installed, the
+          ObjectFields use the correct types; when removed, they fall back to
+          <code>ScriptableObject</code>. No regeneration is needed when integration packages are installed
+          or uninstalled.</p>
+      </div>
+    </div>
+
+    <h3>{GP}Database.asset &mdash; Data File</h3>
+    <p>The ScriptableObject asset file containing all of your enemy data. This is the file you assign to
+      a MonoBehaviour's serialized field or reference from any script that needs enemy data. It is a
+      standard Unity asset that can be version-controlled, duplicated, and referenced from any scene or
+      prefab. It is also the asset you assign to Squad Forge, Spawn Forge, Scaling Forge, Wave Forge,
+      Behavior Forge, and Faction Forge as their linked enemy database.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       RUNTIME DATA STRUCTURES
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="runtime-data-structures">Runtime Data Structures</h2>
+    <p>The Enemy Forge uses a small set of runtime structs and an interface that live in the
+      <code>SimpleEnemyForge</code> namespace. These types are defined in the package's
+      <code>Runtime/</code> folder and are available to all of your game scripts.</p>
+
+    <h3>SimpleEnemyDefinition</h3>
+    <p>The core enemy struct. Each enemy stores fixed identity fields and dynamic property arrays whose
+      indices correspond to the definitions you created in Step 2.</p>
+    <div class="code-block">public struct SimpleEnemyDefinition
+{
+    // Identity (always present)
+    public string name;
+    public string code;
+    public string description;
+    public Sprite icon;
+
+    // Dynamic property arrays (indices match Step 2 definitions)
+    public int[] categoryValues;                // Single-select category indices
+    public SimpleIntArray[] categoryMultiValues; // Multi-select category indices
+    public bool[] flagValues;
+    public float[] numericValues;               // Single values (or min for ranges)
+    public float[] numericRangeMaxValues;        // Max values for range numerics
+    public string[] textValues;
+
+    // Simple Attribute Forge integration (always compiled; populated when SAF is linked)
+    public ScriptableObject[] modifiers;
+
+    // Simple Item Forge integration (always compiled; populated when SIF is linked)
+    public string lootTableCode;
+    public ScriptableObject lootTable;
+
+    // Convenience accessors
+    public int GetCategoryValue(int categoryIndex);
+    public int[] GetCategoryMultiValues(int categoryIndex);
+    public bool GetFlagValue(int flagIndex);
+    public float GetNumericValue(int numericIndex);
+    public (float min, float max) GetNumericRange(int numericIndex);
+    public string GetTextValue(int textIndex);
+}</div>
+
+    <h3>SimpleIntArray</h3>
+    <p>A wrapper struct for serializing arrays of int, since Unity cannot serialize jagged arrays
+      directly. Used by <code>categoryMultiValues</code> for multi-select categories.</p>
+    <div class="code-block">public struct SimpleIntArray
+{
+    public int[] values;
+    public int Length =&gt; values?.Length ?? 0;
+    public int this[int index] { get; }
+}</div>
+
+    <h3>ISimpleEnemyDataSource</h3>
+    <p>The interface that all generated enemy databases implement. It provides methods for enemy access,
+      metadata queries, and dynamic filtering. See the
+      <a href="api-reference.html">API Reference</a> page for complete method documentation.</p>
+
+    <table>
+      <tr>
+        <th>Method Group</th>
+        <th>Key Methods</th>
+      </tr>
+      <tr>
+        <td><strong>Enemy Access</strong></td>
+        <td><code>GetEnemyDefinitions()</code>, <code>GetEnemyByCode(string)</code>,
+          <code>GetEnemyByName(string)</code>, <code>GetEnemyCodes()</code>,
+          <code>GetEnemyNames()</code></td>
+      </tr>
+      <tr>
+        <td><strong>Metadata</strong></td>
+        <td><code>EnemyCount</code>, <code>HasEnemy(string)</code>,
+          <code>GetEnemyEnumType()</code></td>
+      </tr>
+      <tr>
+        <td><strong>Property Definitions</strong></td>
+        <td><code>GetCategoryLabels()</code>, <code>GetCategoryEntries(int)</code>,
+          <code>GetFlagNames()</code>, <code>GetNumericNames()</code>,
+          <code>GetTextNames()</code></td>
+      </tr>
+      <tr>
+        <td><strong>Dynamic Filtering</strong></td>
+        <td><code>GetEnemiesByCategory(int, int)</code>, <code>GetEnemiesByFlag(int, bool)</code>,
+          <code>GetEnemiesByNumericRange(int, float, float)</code></td>
+      </tr>
+    </table>
+
+    <p>The interface is also used by the dependent forges for <strong>multi-database merging</strong>.
+      Squad Forge, Spawn Forge, Wave Forge, and others accept a <code>List&lt;ScriptableObject&gt;</code>
+      of enemy databases. Each database is cast to <code>ISimpleEnemyDataSource</code> using the
+      <code>database is ISimpleEnemyDataSource</code> pattern, and enemy codes are merged across all
+      databases (first-database-wins for duplicates). This means you can split your enemies across
+      multiple databases (e.g., one for dungeon enemies, another for world bosses) and link them all
+      to a single Squad or Spawn setup.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       TIPS & BEST PRACTICES
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="tips-and-best-practices">Tips &amp; Best Practices</h2>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Start With a Template</h4>
+        <p>Even if you plan to customize everything, starting with a genre template gives you a solid
+          foundation. It shows how properties are typically structured for your genre and saves time on
+          the initial setup. You can always modify, add, or remove properties afterward.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Use AI for Bulk Content</h4>
+        <p>Define 3&ndash;5 enemies manually in Step 3 to establish your patterns, then export your schema
+          (Full JSON or Markdown) and let an AI model generate the remaining enemies. Import the JSON back
+          and review. This workflow can produce dozens or hundreds of well-structured enemies in minutes.
+          See <a href="schema-export.html">AI Workflow</a> for details.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Auto-Generate Codes</h4>
+        <p>Use the <strong>Auto</strong> button next to the Code field to convert enemy names to
+          UPPER_SNAKE_CASE automatically. This ensures consistent, valid C# identifiers and saves you
+          from typing codes manually. "Goblin Warrior" becomes <code>GOBLIN_WARRIOR</code>, "Shadow Drake
+          (Elder)" becomes <code>SHADOW_DRAKE_ELDER</code>.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Design for the Ecosystem</h4>
+        <p>If you plan to use the other forges, design your enemies with those systems in mind. Squads need
+          groups of enemies that make sense together (a patrol, a boss + minions). Spawn tables need variety
+          across difficulty tiers. Waves need different enemy types for early, mid, and late game. Scaling
+          needs numeric properties with reasonable base values to multiply. Think about the whole pipeline.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Use Flags for Combat Properties</h4>
+        <p>Flags like "Is Boss", "Is Flying", "Has Shield", and "Can Summon" are directly useful to
+          Behavior Forge. Behavior rules can check flag values as conditions &mdash; for example, a rule
+          that triggers "SUMMON_MINIONS" when "Can Summon" is true and HP is below 50%. Design your flags
+          with behavior conditions in mind.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Keep Codes Unique and Descriptive</h4>
+        <p>Enemy codes are your primary identifiers across the entire ecosystem. Make them descriptive
+          enough to understand at a glance. Prefer <code>GOBLIN_WARRIOR</code> over <code>ENEMY_01</code>.
+          The Squad, Spawn, Wave, Scaling, Behavior, and Faction forges all reference enemies by code, so
+          clarity matters.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Batch Icon Assignment</h4>
+        <p>Use the <strong>Set Icon</strong> bulk operation to assign icons efficiently. Select all enemies
+          of a type (use the category filter to show only Undead, for example), click Select All, then
+          click Set Icon to assign a placeholder sprite to all of them at once. Replace with final art
+          later in the generated custom editor.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Regenerate Freely</h4>
+        <p>You can regenerate your database at any time. The wizard overwrites existing files, so your
+          generated code always matches your current wizard state. If you add enemies, change definitions,
+          or update properties, just run Step 5 again. The only thing you lose is manual edits to generated
+          files (which you should avoid).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       SUCCESS CALLOUT
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="success">
+    <strong>The Enemy Forge is the foundation.</strong> Every enemy you create here becomes available to
+    Squad Forge (as squad members), Spawn Forge (as spawn entries), Scaling Forge (as scaling targets),
+    Wave Forge (as wave entries), Behavior Forge (as behavior subjects), and Faction Forge (as faction
+    members). The other six forges all link to your Enemy Database and validate enemy codes against it.
+    Define your enemies once, use them everywhere.
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════════
+       PAGE NAV
+       ═══════════════════════════════════════════════════════════════════════════ -->
+
+  <div class="page-nav" id="bottom">
+    <a href="quick-start.html">&larr; Quick Start</a>
+    <a href="squad-forge.html">Squad Forge &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

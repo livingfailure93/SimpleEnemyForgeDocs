@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIF Integration - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html" class="active">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / SIF Integration
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#features-enabled-by-sif">Features Enabled by SIF</a></li>
+        <li><a href="#where-sif-features-appear">Where SIF Features Appear</a></li>
+        <li><a href="#detection-lifecycle">Detection Lifecycle</a></li>
+        <li><a href="#the-sifbridge-pattern">The SIFBridge Pattern</a></li>
+        <li><a href="#runtime-fields">Runtime Fields</a></li>
+        <li><a href="#generated-database-behavior">Generated Database Behavior</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <!-- ======================================================================= -->
+  <!-- OVERVIEW -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h1>Simple Item Forge Integration</h1>
+    <p>Simple Enemy Forge has <strong>optional</strong> integration with
+      <strong>Simple Item Forge</strong> (SIF), sold separately. When both packages are installed in the
+      same project, the Enemy Forge automatically detects SIF and unlocks loot table linking on enemies.
+      No manual configuration is required &mdash; just import both packages and the features appear.</p>
+
+    <div class="info">
+      <strong>Completely optional.</strong> Simple Enemy Forge works perfectly on its own. The SIF integration
+      adds loot table references, but all core functionality (enemies, squads, spawn tables, scaling, waves,
+      behaviors, factions, schema export, custom editors) works without SIF installed. You can add or remove
+      SIF at any time with zero compilation errors.
+    </div>
+
+    <div class="info">
+      <strong>Loot tables belong to SIF.</strong> Simple Item Forge defines loot tables via its Loot Forge
+      wizard. Simple Enemy Forge does not create loot tables &mdash; it only references them by code. Each
+      enemy can be linked to a SIF loot table code so your game logic knows which drop table to roll when
+      the enemy is defeated.
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- FEATURES -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="features-enabled-by-sif">Features Enabled by SIF</h2>
+    <p>When SIF is detected, two additional fields appear on each enemy:</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Loot Table Code</h4>
+        <p>A string field with a dropdown populated from your SIF loot database. Select which loot table
+          this enemy should use for drops. Example: <code>GOBLIN_LOOT</code>, <code>BOSS_DRAGON_LOOT</code>.
+          The code is stored as a plain string, so it remains valid even if SIF is removed.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Loot Table Reference</h4>
+        <p>A direct ScriptableObject reference to the SIF loot table asset. Drag the loot table
+          <code>.asset</code> file directly from your project. This gives your game code direct access to
+          the loot table object at runtime without needing to look it up by code.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- WHERE THEY APPEAR -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="where-sif-features-appear">Where SIF Features Appear</h2>
+    <table>
+      <tr>
+        <th>Location</th>
+        <th>What Changes</th>
+      </tr>
+      <tr>
+        <td><strong>Enemy Forge &mdash; Step 1 (Setup)</strong></td>
+        <td>A &ldquo;Simple Item Forge Integration&rdquo; section appears, confirming SIF is detected.
+          An ObjectField lets you assign your SIF Loot Database, which populates the loot table code
+          dropdown in Step 3.</td>
+      </tr>
+      <tr>
+        <td><strong>Enemy Forge &mdash; Step 3 (Enemies)</strong></td>
+        <td>Each enemy gets a Loot Table section with two fields: a dropdown for loot table code
+          (populated from the linked SIF database) and an ObjectField for direct loot table asset
+          reference.</td>
+      </tr>
+      <tr>
+        <td><strong>Generated Custom Editors</strong></td>
+        <td>The generated Inspector editor shows loot table fields for each enemy. The code field uses
+          a dropdown when SIF is available; the ObjectField uses runtime <code>Type.GetType()</code> to
+          filter the picker to SIF loot data source assets, automatically adapting when SIF is
+          installed or uninstalled without requiring regeneration.</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- DETECTION LIFECYCLE -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="detection-lifecycle">Detection Lifecycle</h2>
+    <p>SIF detection follows the same automatic pattern as SAF detection. An <code>[InitializeOnLoad]</code>
+      detector runs on every domain reload and uses <strong>reflection only</strong> &mdash; no hard assembly
+      references.</p>
+
+    <h3>Installing SIF</h3>
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Import the SIF package</strong><br>
+      Import Simple Item Forge into your project (Asset Store or .unitypackage). Unity detects new
+      scripts and triggers compilation.
+    </div>
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Domain reload &rarr; Detector fires</strong><br>
+      After compilation, Unity performs a domain reload. The <code>[InitializeOnLoad]</code> attribute on
+      <code>ItemForgeDetector</code> causes it to run automatically. It calls
+      <code>Type.GetType("SimpleItemForge.ISimpleLootDataSource, SimpleItemForge.Runtime")</code>
+      to probe for SIF&rsquo;s loot types.
+    </div>
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Define symbol added</strong><br>
+      SIF types are found. The detector adds <code>SIMPLE_ITEM_FORGE</code> to
+      <code>Player Settings &rarr; Scripting Define Symbols</code>. It also populates
+      <code>SIFBridge</code> with the resolved <code>LootDataSourceType</code>,
+      <code>ItemDataSourceType</code>, and reflection-built delegates for <code>GetLootTableCodes</code>
+      and <code>GetItemCodes</code>.
+    </div>
+    <div class="step-container">
+      <span class="step-number">4</span>
+      <strong>Recompilation &rarr; SIF features appear</strong><br>
+      The new define triggers another compilation. Editor code gated behind
+      <code>SIFBridge.IsAvailable</code> checks now activates. The loot table fields appear in
+      the Enemy Forge wizard and generated editors.
+    </div>
+
+    <h3>Removing SIF</h3>
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Delete the SIF package</strong><br>
+      Remove Simple Item Forge from your project. Unity detects the missing scripts and triggers
+      compilation.
+    </div>
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Domain reload &rarr; Detector fires again</strong><br>
+      The same <code>[InitializeOnLoad]</code> detector runs. This time,
+      <code>Type.GetType()</code> returns <code>null</code> &mdash; SIF types are no longer present.
+    </div>
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Define symbol removed</strong><br>
+      The detector removes <code>SIMPLE_ITEM_FORGE</code> from the scripting defines. It also clears
+      all <code>SIFBridge</code> properties (sets types and delegates to null).
+    </div>
+    <div class="step-container">
+      <span class="step-number">4</span>
+      <strong>Recompilation &rarr; Zero errors</strong><br>
+      The removed define causes another compilation. All SIF-gated editor code is excluded. The loot table
+      sections disappear from the wizard. <strong>No compilation errors occur</strong> because the runtime
+      fields use plain types (see below).
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SIF BRIDGE -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="the-sifbridge-pattern">The SIFBridge Pattern</h2>
+    <p>Simple Enemy Forge never has a hard assembly reference to Simple Item Forge. Instead, all editor
+      code accesses SIF through a static bridge class:</p>
+
+    <table>
+      <tr>
+        <th>Component</th>
+        <th>Role</th>
+      </tr>
+      <tr>
+        <td><code>ItemForgeDetector</code></td>
+        <td><code>[InitializeOnLoad]</code> class that probes for SIF types via
+          <code>Type.GetType()</code>. If found, populates <code>SIFBridge</code> with resolved types and
+          reflection-built delegates. If not found, clears everything. Also manages the
+          <code>SIMPLE_ITEM_FORGE</code> define symbol.</td>
+      </tr>
+      <tr>
+        <td><code>SIFBridge</code></td>
+        <td>Static class with properties: <code>LootDataSourceType</code> (System.Type),
+          <code>ItemDataSourceType</code> (System.Type), <code>GetLootTableCodes</code> (delegate that
+          returns string[] of loot table codes from a loot database SO), <code>GetItemCodes</code>
+          (delegate that returns string[] of item codes), and <code>IsAvailable</code> (bool).
+          All wizard and editor code checks <code>SIFBridge.IsAvailable</code> before showing loot table UI.</td>
+      </tr>
+    </table>
+
+    <p>This pattern means:</p>
+    <ul>
+      <li>No <code>using SimpleItemForge;</code> statements in the main editor code</li>
+      <li>No assembly definition references to SIF assemblies</li>
+      <li>No conditional assemblies that might fail to recompile</li>
+      <li>Clean compilation in both directions (install and remove)</li>
+    </ul>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- RUNTIME FIELDS -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="runtime-fields">Runtime Fields</h2>
+    <p>The <code>SimpleEnemyDefinition</code> struct always includes these loot-related fields,
+      regardless of whether SIF is installed:</p>
+
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Purpose</th>
+      </tr>
+      <tr>
+        <td><code>lootTableCode</code></td>
+        <td><code>string</code></td>
+        <td>The code identifying which loot table to use (e.g., <code>"GOBLIN_LOOT"</code>).
+          Plain string &mdash; always compiles.</td>
+      </tr>
+      <tr>
+        <td><code>lootTable</code></td>
+        <td><code>ScriptableObject</code></td>
+        <td>Direct reference to the SIF loot table asset. Stored as a generic
+          <code>ScriptableObject</code> &mdash; always compiles.</td>
+      </tr>
+    </table>
+
+    <p>Because both fields use plain Unity types (<code>string</code> and <code>ScriptableObject</code>),
+      the generated database class always compiles regardless of whether SIF is present. This is what
+      makes the install/remove cycle error-free.</p>
+
+    <div class="info">
+      <strong>Runtime access:</strong> Your game code can always read <code>enemy.lootTableCode</code>
+      (a string) and <code>enemy.lootTable</code> (a ScriptableObject). If SIF is installed, you can cast
+      <code>enemy.lootTable</code> to <code>ISimpleLootDataSource</code> for full loot table API access.
+      If SIF is not installed, the string is still available for your own loot system to interpret.
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- GENERATED DB BEHAVIOR -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="generated-database-behavior">Generated Database Behavior</h2>
+    <p>Understanding how generated databases behave across SIF install/remove cycles:</p>
+
+    <h3>Generated With SIF Installed</h3>
+    <p>When you generate an Enemy Database while SIF is available and loot tables are assigned:</p>
+    <ul>
+      <li>Each enemy&rsquo;s <code>lootTableCode</code> is set to the selected code string</li>
+      <li>Each enemy&rsquo;s <code>lootTable</code> holds a reference to the SIF loot table <code>.asset</code> file</li>
+      <li>The generated custom editor shows a dropdown for code selection and an ObjectField for direct reference</li>
+    </ul>
+
+    <h3>After Removing SIF</h3>
+    <ul>
+      <li><strong>The generated database still compiles</strong> &mdash; both fields are plain Unity types</li>
+      <li><strong>Loot table codes are preserved</strong> &mdash; strings survive regardless of SIF status</li>
+      <li><strong>Loot table asset references are preserved</strong> if the <code>.asset</code> files still exist</li>
+      <li><strong>The custom editor hides loot table UI</strong> &mdash; the dropdown and ObjectField disappear,
+        but the data remains in the serialized asset</li>
+      <li><strong>Asset references become null</strong> if the loot table <code>.asset</code> files were removed
+        along with SIF</li>
+    </ul>
+
+    <h3>Regenerating Without SIF</h3>
+    <p>If you open the Enemy Forge wizard and regenerate <strong>without</strong> SIF installed:</p>
+    <ul>
+      <li>The wizard has no loot table UI, so no loot table codes or references can be assigned</li>
+      <li>Generated enemies will have <strong>empty</strong> lootTableCode and null lootTable</li>
+      <li>The previous <code>.asset</code> data is overwritten</li>
+      <li>If you want to preserve loot table data, <strong>do not regenerate</strong> after removing SIF</li>
+    </ul>
+
+    <div class="success">
+      <strong>Safe round-trip:</strong> Install SIF &rarr; link loot tables &rarr; remove SIF
+      &rarr; everything compiles &rarr; reinstall SIF &rarr; data still in the asset. As long as you don&rsquo;t
+      regenerate while SIF is absent, your loot table data survives the round-trip.
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TROUBLESHOOTING -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="troubleshooting">Troubleshooting</h2>
+
+    <h3>SIF features not appearing after import</h3>
+    <ul>
+      <li><strong>Check installation</strong> &mdash; Ensure Simple Item Forge is imported in the same
+        project (not a different project or a Package Manager reference to a missing path)</li>
+      <li><strong>Check the define symbol</strong> &mdash; Open
+        <code>Player Settings &rarr; Scripting Define Symbols</code> and verify
+        <code>SIMPLE_ITEM_FORGE</code> is listed. If not, the detector may not have run yet.</li>
+      <li><strong>Force a recompile</strong> &mdash; Try <code>Assets &rarr; Reimport All</code> or make a
+        trivial edit to any script to trigger compilation and a domain reload.</li>
+      <li><strong>Check the Console</strong> &mdash; If SIF itself has compilation errors, the detector
+        cannot find its types. Fix any SIF errors first.</li>
+    </ul>
+
+    <h3>Loot table dropdown is empty</h3>
+    <ul>
+      <li><strong>Assign the loot database</strong> &mdash; In Enemy Forge Step 1, the SIF Integration
+        section has an ObjectField for your loot database. Assign a generated SIF loot database asset.
+        The dropdown in Step 3 is populated from this linked database.</li>
+      <li><strong>Generate the SIF loot database first</strong> &mdash; The SIF Loot Forge wizard must have
+        been used to generate at least one loot database with loot table entries before the dropdown can
+        be populated.</li>
+    </ul>
+
+    <h3>SIF features not disappearing after removal</h3>
+    <ul>
+      <li><strong>Check the define symbol</strong> &mdash; If <code>SIMPLE_ITEM_FORGE</code> is still in
+        <code>Scripting Define Symbols</code> after deleting SIF, remove it manually and recompile.</li>
+      <li><strong>Force a domain reload</strong> &mdash; The detector runs on domain reload. If Unity
+        didn&rsquo;t trigger one, reimport a script or restart Unity.</li>
+    </ul>
+
+    <h3>Compilation errors after removing SIF</h3>
+    <p>This should never happen if Simple Enemy Forge is the only package using SIF. If you see errors:</p>
+    <ul>
+      <li>Check that <code>SIMPLE_ITEM_FORGE</code> was removed from Scripting Define Symbols</li>
+      <li>Check for other packages or custom scripts that may have hard references to SIF types</li>
+      <li>Ensure you deleted the entire SIF package, not just parts of it (partial deletion can leave
+        broken assembly definitions)</li>
+    </ul>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="saf-integration.html">&larr; SAF Integration</a>
+    <a href="demos.html">Demos &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

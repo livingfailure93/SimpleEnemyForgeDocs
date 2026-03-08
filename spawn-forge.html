@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spawn Forge - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html" class="active">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Spawn Forge
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#spawn-table-hierarchy">Spawn Table Hierarchy</a></li>
+        <li><a href="#condition-system">The Condition System</a></li>
+        <li><a href="#weight-modifiers">Weight Modifier System</a></li>
+        <li><a href="#step-1-setup">Step 1 &mdash; Setup</a></li>
+        <li><a href="#step-2-definitions">Step 2 &mdash; Definitions</a></li>
+        <li><a href="#step-3-spawn-tables">Step 3 &mdash; Spawn Tables</a></li>
+        <li><a href="#step-4-settings">Step 4 &mdash; Settings</a></li>
+        <li><a href="#step-5-generate">Step 5 &mdash; Generate</a></li>
+        <li><a href="#runtime-helpers">Runtime Helpers</a></li>
+        <li><a href="#runtime-data-structures">Runtime Data Structures</a></li>
+        <li><a href="#interface-reference">Interface Reference</a></li>
+        <li><a href="#tips">Tips</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h1 id="introduction">Spawn Forge</h1>
+    <p>Spawn Forge creates spawn tables with weighted pools, conditional activation, and
+      context-aware entry selection. It is the most complex of the seven forges, combining
+      hierarchical data (Table &rarr; Pool &rarr; Entry) with a powerful condition system
+      that reacts to game state at runtime.</p>
+
+    <p>Spawn tables reference enemies from your <a href="enemy-forge.html">Enemy Database</a>
+      and optionally squads from your <a href="squad-forge.html">Squad Database</a>. Each entry
+      can be either a single enemy or an entire squad group.</p>
+
+    <p>Open the wizard via <code>Window &rsaquo; Simple Enemy Forge &rsaquo; Spawn Table Forge Wizard</code>.</p>
+    <p>The wizard has <strong>5 steps</strong>: Setup, Definitions, Spawn Tables, Settings, Generate.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="spawn-table-hierarchy">Understanding the Spawn Table Hierarchy</h2>
+    <p>Spawn tables use a three-level hierarchy. Each level adds its own logic:</p>
+
+    <div class="code-block">Spawn Table: "Forest Enemies"
+  |
+  +-- Pool: "Common" (2-4 rolls, 100% chance)
+  |     +-- Entry: Goblin Warrior     (weight: 40)
+  |     +-- Entry: Forest Spider      (weight: 30)
+  |     +-- Entry: Wolf Pack [squad]  (weight: 30)
+  |
+  +-- Pool: "Elite" (1 roll, 20% chance)
+  |     +-- Entry: Orc Chieftain      (weight: 60)
+  |     +-- Entry: Dark Treant        (weight: 40)
+  |
+  +-- Pool: "Boss" (1 roll, 5% chance, condition: PlayerLevel >= 10)
+        +-- Entry: Forest Dragon      (weight: 100)</div>
+
+    <h3>How a Roll Works</h3>
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Evaluate pool conditions</strong> against the current <code>SimpleSpawnContext</code>.
+      If conditions fail, skip the entire pool.
+    </div>
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Check <code>rollChance</code></strong> (0-100%). If the roll fails, skip the pool.
+    </div>
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Determine roll count</strong> &mdash; random between <code>rollCountMin</code> and
+      <code>rollCountMax</code>.
+    </div>
+    <div class="step-container">
+      <span class="step-number">4</span>
+      <strong>For each roll</strong>, filter entries by their conditions, apply weight modifiers
+      to eligible entries, then perform weighted random selection.
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="condition-system">The Condition System</h2>
+    <p>Conditions check values from the current game context (passed via <code>SimpleSpawnContext</code>)
+      to decide whether a pool activates or an entry is eligible. The same condition structure
+      is used at both pool and entry level.</p>
+
+    <h3>SimpleSpawnCondition Fields</h3>
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>logic</code></td>
+        <td><code>SimpleSpawnConditionLogic</code></td>
+        <td>Chaining operator: None (first condition), And, Or, Not</td>
+      </tr>
+      <tr>
+        <td><code>sourceType</code></td>
+        <td><code>SimpleSpawnConditionSourceType</code></td>
+        <td>What to check: Category, Flag, or Numeric</td>
+      </tr>
+      <tr>
+        <td><code>sourceIndex</code></td>
+        <td><code>int</code></td>
+        <td>Index into the relevant context definition array</td>
+      </tr>
+      <tr>
+        <td><code>comparison</code></td>
+        <td><code>SimpleSpawnConditionComparison</code></td>
+        <td>Equals, NotEquals, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual</td>
+      </tr>
+      <tr>
+        <td><code>value</code></td>
+        <td><code>float</code></td>
+        <td>Value to compare against (category index, flag 0/1, or numeric value)</td>
+      </tr>
+    </table>
+
+    <h3>Pool Conditions vs Entry Conditions</h3>
+    <ul>
+      <li><strong>Pool conditions</strong> &mdash; Gate the entire pool. If the conditions fail,
+        none of the entries in the pool are considered. Use these for broad context checks like
+        "only activate in nighttime" or "only at difficulty 3+."</li>
+      <li><strong>Entry conditions</strong> &mdash; Gate individual entries within an active pool.
+        Use these for fine-grained control like "include Fire Dragon only when Biome is Volcano."</li>
+    </ul>
+
+    <h3>Condition Chaining</h3>
+    <p>Multiple conditions are evaluated left-to-right. The first condition always has
+      <code>logic = None</code>. Subsequent conditions use <code>And</code>, <code>Or</code>,
+      or <code>Not</code> to combine with the running result:</p>
+
+    <div class="code-block">// Example: Player Level >= 10 AND Biome == Forest
+Condition 1: logic=None,  sourceType=Numeric,   sourceIndex=0, comparison=GreaterThanOrEqual, value=10
+Condition 2: logic=And,   sourceType=Category,  sourceIndex=0, comparison=Equals,             value=2
+
+// Example: Is Night OR Difficulty > 5
+Condition 1: logic=None,  sourceType=Flag,      sourceIndex=0, comparison=Equals,             value=1
+Condition 2: logic=Or,    sourceType=Numeric,   sourceIndex=1, comparison=GreaterThan,        value=5</div>
+  </div>
+
+  <div class="section">
+    <h2 id="weight-modifiers">Weight Modifier System</h2>
+    <p>Weight modifiers dynamically adjust an entry's base weight based on context numeric values.
+      This lets spawn probabilities shift with game state without needing separate condition logic.</p>
+
+    <h3>Modifier Types</h3>
+    <table>
+      <tr>
+        <th>Type</th>
+        <th>Formula</th>
+        <th>Example</th>
+      </tr>
+      <tr>
+        <td><code>FlatPerPoint</code></td>
+        <td><code>finalWeight = baseWeight + (numericValue * modifierValue)</code></td>
+        <td>Base weight 40, modifier +2 per Player Level. At level 5: 40 + (5 * 2) = 50</td>
+      </tr>
+      <tr>
+        <td><code>PercentPerPoint</code></td>
+        <td><code>finalWeight = baseWeight * (1 + numericValue * modifierValue / 100)</code></td>
+        <td>Base weight 40, modifier +10% per Difficulty. At difficulty 3: 40 * (1 + 3 * 0.1) = 52</td>
+      </tr>
+    </table>
+
+    <p>Weight modifiers stack. If an entry has multiple modifiers, they are applied sequentially.
+      The final weight is clamped to a minimum of 0 (negative weights are not allowed).</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-1-setup">Step 1 &mdash; Setup</h2>
+
+    <h3>Link Databases</h3>
+    <p>Spawn Forge accepts two types of linked databases:</p>
+    <ul>
+      <li><strong>Enemy Databases</strong> (required) &mdash; Provides enemy codes for spawn entries.
+        You can link multiple databases; first-DB-wins deduplication applies.</li>
+      <li><strong>Squad Databases</strong> (optional) &mdash; Provides squad codes for entries that
+        spawn entire groups. The squad database must itself link to an enemy database.</li>
+    </ul>
+
+    <h3>Output Configuration</h3>
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Description</th>
+        <th>Example</th>
+      </tr>
+      <tr>
+        <td><strong>Database Name</strong></td>
+        <td>Display name for the generated asset</td>
+        <td>My Spawn Tables</td>
+      </tr>
+      <tr>
+        <td><strong>Type Prefix</strong></td>
+        <td>Prefix for generated C# types</td>
+        <td>My</td>
+      </tr>
+      <tr>
+        <td><strong>Namespace</strong></td>
+        <td>C# namespace for generated code</td>
+        <td>MyGame.Data</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="step-2-definitions">Step 2 &mdash; Definitions</h2>
+    <p>Definitions in Spawn Forge describe <strong>context properties</strong> &mdash; the game
+      state values that conditions and weight modifiers reference. These are <em>not</em> stored
+      on the spawn tables themselves; they define what the runtime context looks like.</p>
+
+    <h3>Context Property Types</h3>
+    <table>
+      <tr>
+        <th>Type</th>
+        <th>Definition Fields</th>
+        <th>Usage</th>
+        <th>Example</th>
+      </tr>
+      <tr>
+        <td><strong>Context Categories</strong></td>
+        <td>Label, entries[]</td>
+        <td>Conditions check: category == entry index</td>
+        <td>Biome (Forest, Desert, Swamp), Time of Day (Dawn, Day, Dusk, Night)</td>
+      </tr>
+      <tr>
+        <td><strong>Context Flags</strong></td>
+        <td>Name</td>
+        <td>Conditions check: flag == true/false</td>
+        <td>Is Night, Is Raining, Boss Defeated</td>
+      </tr>
+      <tr>
+        <td><strong>Context Numerics</strong></td>
+        <td>Name</td>
+        <td>Conditions + weight modifiers</td>
+        <td>Player Level, Difficulty, Time Survived</td>
+      </tr>
+    </table>
+
+    <p>Note that Spawn Forge definitions do <em>not</em> include Texts &mdash; text properties
+      are not meaningful for runtime condition evaluation.</p>
+
+    <h3>Schema Export/Import</h3>
+    <p>The same four-button export/import system as other forges. Export Full JSON includes context
+      definitions plus all spawn table data (pools, entries, conditions, weight modifiers). Import
+      presents a 3-choice dialog for definitions and tables. See <a href="schema-export.html">AI Workflow</a>.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-3-spawn-tables">Step 3 &mdash; Spawn Tables</h2>
+    <p>The main builder step uses a split-panel layout with nested ReorderableLists:</p>
+
+    <h3>Left Panel &mdash; Table List</h3>
+    <ul>
+      <li><strong>Search</strong> &mdash; Filter tables by name or code</li>
+      <li><strong>Sort</strong> &mdash; Sort alphabetically by name or code</li>
+      <li><strong>Multi-select</strong> &mdash; Checkbox selection for bulk delete</li>
+      <li><strong>Pagination</strong> &mdash; Toggle between Show All and paginated view</li>
+    </ul>
+
+    <h3>Right Panel &mdash; Table Editor</h3>
+    <p>Select a table from the list to edit:</p>
+
+    <h4>Identity</h4>
+    <p>Name, Code (with Auto toggle), and Description &mdash; same pattern as all forges.</p>
+
+    <h4>Pools</h4>
+    <p>Each table contains a ReorderableList of pools. Expand a pool's foldout to see:</p>
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><strong>Name</strong></td>
+        <td>Display name (e.g., "Common Enemies", "Elite Reinforcements")</td>
+      </tr>
+      <tr>
+        <td><strong>Roll Count Min/Max</strong></td>
+        <td>How many times to roll this pool (random between min and max)</td>
+      </tr>
+      <tr>
+        <td><strong>Roll Chance</strong></td>
+        <td>Percentage chance (0-100) that this pool activates at all</td>
+      </tr>
+      <tr>
+        <td><strong>Conditions</strong></td>
+        <td>ReorderableList of <code>SimpleSpawnCondition</code> entries. Each shows sourceType,
+          sourceIndex (resolved to name), comparison, and value dropdowns.</td>
+      </tr>
+      <tr>
+        <td><strong>Entries</strong></td>
+        <td>ReorderableList of spawn entries (see below)</td>
+      </tr>
+    </table>
+
+    <h4>Entries</h4>
+    <p>Each entry within a pool has:</p>
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><strong>Enemy/Squad Toggle</strong></td>
+        <td>Switch between single enemy code and squad code</td>
+      </tr>
+      <tr>
+        <td><strong>Code</strong></td>
+        <td>Enemy code or squad code (with browse button)</td>
+      </tr>
+      <tr>
+        <td><strong>Weight</strong></td>
+        <td>Base weight for random selection (higher = more likely)</td>
+      </tr>
+      <tr>
+        <td><strong>Conditions</strong></td>
+        <td>Entry-level conditions (same structure as pool conditions)</td>
+      </tr>
+      <tr>
+        <td><strong>Weight Modifiers</strong></td>
+        <td>ReorderableList of modifiers that adjust weight based on context numerics</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="step-4-settings">Step 4 &mdash; Settings</h2>
+    <p>Configure generation output settings &mdash; output folder path and any additional
+      generation options. This step also shows a summary of what will be generated.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-5-generate">Step 5 &mdash; Generate</h2>
+    <p>Same two-phase generation as all forges:</p>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Phase 1 &mdash; Generate Scripts</strong><br>
+      Writes C# source files, triggers <code>AssetDatabase.Refresh()</code> and domain reload.
+    </div>
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Phase 2 &mdash; Create Asset</strong><br>
+      <code>[InitializeOnLoad]</code> handler creates the ScriptableObject from temporary JSON data.
+    </div>
+
+    <h3>Generated Files</h3>
+    <table>
+      <tr>
+        <th>File</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>{Prefix}SpawnType.cs</code></td>
+        <td>Enum with one entry per spawn table code</td>
+      </tr>
+      <tr>
+        <td><code>{Prefix}SpawnDatabase.cs</code></td>
+        <td>ScriptableObject implementing <code>ISimpleSpawnDataSource</code></td>
+      </tr>
+      <tr>
+        <td><code>Editor/{Prefix}SpawnDatabaseEditor.cs</code></td>
+        <td>Custom Inspector with full editing UI</td>
+      </tr>
+      <tr>
+        <td><code>{Prefix}SpawnDatabase.asset</code></td>
+        <td>The data asset</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-helpers">Runtime Helpers</h2>
+    <p>Spawn Forge includes three runtime helper classes for evaluating and rolling spawn tables
+      in your game code:</p>
+
+    <h3>SimpleSpawnContext</h3>
+    <p>A struct that holds current game state values, aligned with your context definitions:</p>
+    <div class="code-block">// Create a context matching your spawn database's definitions
+var context = new SimpleSpawnContext(
+    categoryCount: 2,  // e.g., Biome, TimeOfDay
+    flagCount: 1,      // e.g., IsNight
+    numericCount: 2    // e.g., PlayerLevel, Difficulty
+);
+
+// Set current game state
+context.categoryValues[0] = 1;   // Biome = Desert
+context.categoryValues[1] = 3;   // TimeOfDay = Night
+context.flagValues[0] = true;    // IsNight = true
+context.numericValues[0] = 15f;  // PlayerLevel = 15
+context.numericValues[1] = 3f;   // Difficulty = 3</div>
+
+    <h3>SimpleSpawnRoller</h3>
+    <p>Rolls a spawn table against a context, returning an array of results:</p>
+    <div class="code-block">// Get your spawn database
+ISimpleSpawnDataSource spawnDB = mySpawnDatabase as ISimpleSpawnDataSource;
+SimpleSpawnTable? table = spawnDB.GetSpawnTable("FOREST_SPAWNS");
+
+if (table.HasValue)
+{
+    // Roll the table with current game context
+    SpawnRollResult[] results = SimpleSpawnRoller.Roll(table.Value, context);
+
+    foreach (var result in results)
+    {
+        if (result.IsSquad)
+            Debug.Log($"Spawn squad: {result.squadCode} (from pool: {result.sourcePoolName})");
+        else
+            Debug.Log($"Spawn enemy: {result.enemyCode} (from pool: {result.sourcePoolName})");
+    }
+}
+
+// For deterministic results (e.g., seeded runs), pass a System.Random:
+var rng = new System.Random(42);
+SpawnRollResult[] seededResults = SimpleSpawnRoller.Roll(table.Value, context, rng);</div>
+
+    <h3>SimpleSpawnEvaluator</h3>
+    <p>Evaluates conditions without performing a roll &mdash; useful for checking whether a pool
+      or entry would be active under a given context:</p>
+    <div class="code-block">// Check if a specific condition set passes
+bool passes = SimpleSpawnEvaluator.EvaluateConditions(conditions, context);</div>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-data-structures">Runtime Data Structures</h2>
+
+    <h3>SimpleSpawnCondition</h3>
+    <div class="code-block">public struct SimpleSpawnCondition
+{
+    public SimpleSpawnConditionLogic logic;          // None, And, Or, Not
+    public SimpleSpawnConditionSourceType sourceType; // Category, Flag, Numeric
+    public int sourceIndex;                           // Index into context array
+    public SimpleSpawnConditionComparison comparison;  // Equals, NotEquals, GT, GTE, LT, LTE
+    public float value;                               // Value to compare against
+}</div>
+
+    <h3>SimpleSpawnWeightModifier</h3>
+    <div class="code-block">public struct SimpleSpawnWeightModifier
+{
+    public int numericIndex;                          // Which context numeric affects weight
+    public SimpleSpawnWeightModifierType modifierType; // FlatPerPoint or PercentPerPoint
+    public float value;                                // Value per point
+}</div>
+
+    <h3>SimpleSpawnEntry</h3>
+    <div class="code-block">public struct SimpleSpawnEntry
+{
+    public string squadCode;                    // Squad code (empty if single enemy)
+    public string singleEnemyCode;              // Enemy code (empty if squad)
+    public float weight;                        // Base selection weight
+    public SimpleSpawnCondition[] conditions;    // Entry-level conditions
+    public SimpleSpawnWeightModifier[] weightModifiers; // Dynamic weight adjustments
+
+    public bool IsSquad => !string.IsNullOrEmpty(squadCode);
+}</div>
+
+    <h3>SimpleSpawnPool</h3>
+    <div class="code-block">public struct SimpleSpawnPool
+{
+    public string name;                          // Pool display name
+    public int rollCountMin;                     // Minimum rolls
+    public int rollCountMax;                     // Maximum rolls
+    public float rollChance;                     // Activation chance (0-100)
+    public SimpleSpawnCondition[] conditions;     // Pool-level conditions
+    public SimpleSpawnEntry[] entries;            // Entries in this pool
+}</div>
+
+    <h3>SimpleSpawnTable</h3>
+    <div class="code-block">public struct SimpleSpawnTable
+{
+    public string code;              // Unique identifier (e.g., "FOREST_SPAWNS")
+    public string name;              // Display name
+    public string description;       // Optional description
+    public SimpleSpawnPool[] pools;  // Pools in this table
+}</div>
+  </div>
+
+  <div class="section">
+    <h2 id="interface-reference">Interface Reference &mdash; ISimpleSpawnDataSource</h2>
+
+    <table>
+      <tr>
+        <th>Member</th>
+        <th>Returns</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>SpawnTableCount</code></td>
+        <td><code>int</code></td>
+        <td>Total number of spawn tables</td>
+      </tr>
+      <tr>
+        <td><code>GetSpawnTables()</code></td>
+        <td><code>SimpleSpawnTable[]</code></td>
+        <td>Get all spawn tables</td>
+      </tr>
+      <tr>
+        <td><code>GetSpawnTable(string code)</code></td>
+        <td><code>SimpleSpawnTable?</code></td>
+        <td>Get a spawn table by code</td>
+      </tr>
+      <tr>
+        <td><code>GetSpawnTableCodes()</code></td>
+        <td><code>string[]</code></td>
+        <td>Get all spawn table codes</td>
+      </tr>
+      <tr>
+        <td><code>GetContextCategoryLabels()</code></td>
+        <td><code>string[]</code></td>
+        <td>Get context category labels (e.g., "Biome", "Time of Day")</td>
+      </tr>
+      <tr>
+        <td><code>GetContextCategoryEntries(int index)</code></td>
+        <td><code>string[]</code></td>
+        <td>Get entries for a context category</td>
+      </tr>
+      <tr>
+        <td><code>GetContextFlagNames()</code></td>
+        <td><code>string[]</code></td>
+        <td>Get context flag names</td>
+      </tr>
+      <tr>
+        <td><code>GetContextNumericNames()</code></td>
+        <td><code>string[]</code></td>
+        <td>Get context numeric names</td>
+      </tr>
+      <tr>
+        <td><code>GetTablesContainingEnemy(string enemyCode)</code></td>
+        <td><code>SimpleSpawnTable[]</code></td>
+        <td>Find all tables that can spawn a specific enemy</td>
+      </tr>
+      <tr>
+        <td><code>GetTablesContainingSquad(string squadCode)</code></td>
+        <td><code>SimpleSpawnTable[]</code></td>
+        <td>Find all tables that reference a specific squad</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="tips">Tips</h2>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Layer Your Pools</h4>
+        <p>Use multiple pools per table to create interesting spawn distributions. A "Common"
+          pool with 100% chance and 2-4 rolls plus an "Elite" pool with 20% chance and 1 roll
+          creates natural variety without complex logic.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Use Context Numerics for Scaling</h4>
+        <p>Weight modifiers that reference Player Level or Difficulty let spawn probabilities
+          shift naturally as the game progresses. Stronger enemies gradually become more common
+          without needing separate tables per level range.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Combine Conditions and Weight Modifiers</h4>
+        <p>Conditions are binary (pass/fail) while weight modifiers are gradual. Use conditions
+          to set hard gates ("only after level 10") and modifiers for soft scaling ("more likely
+          at higher levels").</p>
+      </div>
+      <div class="feature-card">
+        <h4>AI-Generated Spawn Tables</h4>
+        <p>Export your schema (including context definitions and enemy/squad codes) to an AI.
+          Describe your game's biomes, difficulty curve, and spawn philosophy. The AI can generate
+          dozens of spawn tables with properly configured pools, conditions, and weights.
+          See <a href="schema-export.html">AI Workflow</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="squad-forge.html">&larr; Squad Forge</a>
+    <a href="scaling-forge.html">Scaling Forge &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

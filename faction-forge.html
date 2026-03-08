@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faction Forge - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html" class="active">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Header Image -->
+  <!-- <div class="header"></div> -->
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Faction Forge
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#the-relationship-matrix">The Relationship Matrix</a></li>
+        <li><a href="#the-5-stances">The 5 Stances</a></li>
+        <li><a href="#step-1-setup">Step 1 &mdash; Setup</a></li>
+        <li><a href="#step-2-definitions">Step 2 &mdash; Definitions</a></li>
+        <li><a href="#step-3-factions">Step 3 &mdash; Factions</a></li>
+        <li><a href="#step-4-generate">Step 4 &mdash; Generate</a></li>
+        <li><a href="#runtime-helper-simplefactionhelper">Runtime Helper: SimpleFactionHelper</a></li>
+        <li><a href="#runtime-data-structures">Runtime Data Structures</a></li>
+        <li><a href="#tips">Tips</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h1 id="introduction">Faction Forge</h1>
+    <p>Faction Forge defines factions with an N&times;N relationship matrix that determines
+      how factions interact with each other. Each pair of factions has a stance ranging
+      from Allied to Hostile, enabling your game to query whether two entities should
+      fight, cooperate, or ignore each other.</p>
+
+    <p>Each faction also supports dynamic properties (Categories, Flags, Numerics, Texts)
+      for storing custom metadata like faction traits, reputation thresholds, or
+      territorial boundaries.</p>
+
+    <p>Open it from <code>Window &rarr; Simple Enemy Forge &rarr; Faction Forge Wizard</code>.
+      The wizard has 4 steps: Setup, Definitions, Factions, and Generate.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="the-relationship-matrix">The Relationship Matrix</h2>
+    <p>The relationship matrix is an N&times;N grid where each cell defines the stance between
+      two factions. The matrix is <strong>symmetric</strong> &mdash; if Humans are Hostile
+      toward Orcs, then Orcs are automatically Hostile toward Humans.</p>
+
+    <div class="code-block">            Humans    Elves     Orcs      Undead
+Humans      Allied    Friendly  Hostile   Hostile
+Elves       Friendly  Allied    Hostile   Hostile
+Orcs        Hostile   Hostile   Allied    Neutral
+Undead      Hostile   Hostile   Neutral   Allied</div>
+
+    <p>Key properties of the matrix:</p>
+    <ul>
+      <li><strong>Symmetric</strong> &mdash; When you set A&rarr;B to Hostile, B&rarr;A is automatically set to Hostile as well</li>
+      <li><strong>Self-relationship is always Allied</strong> &mdash; A faction is always allied with itself (the diagonal)</li>
+      <li><strong>Stored as a flat list</strong> &mdash; The N&times;N matrix is stored as a flat <code>List&lt;int&gt;</code> in row-major order for efficient serialization</li>
+    </ul>
+
+    <p>The matrix grows quadratically with faction count. 4 factions produce a 4&times;4 matrix
+      (16 cells), 10 factions produce a 10&times;10 matrix (100 cells). Due to symmetry, only
+      N&times;(N-1)/2 unique relationships need to be defined.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="the-5-stances">The 5 Stances</h2>
+    <p>Faction Forge uses the <code>SimpleFactionStance</code> enum with 5 possible stances,
+      stored as integer values from -2 to 2:</p>
+
+    <table>
+      <tr>
+        <th>Stance</th>
+        <th>Value</th>
+        <th>Meaning</th>
+      </tr>
+      <tr>
+        <td><strong>Hostile</strong></td>
+        <td>-2</td>
+        <td>Openly hostile &mdash; attack on sight, maximum aggression</td>
+      </tr>
+      <tr>
+        <td><strong>Unfriendly</strong></td>
+        <td>-1</td>
+        <td>Negative disposition &mdash; may attack under certain conditions</td>
+      </tr>
+      <tr>
+        <td><strong>Neutral</strong></td>
+        <td>0</td>
+        <td>Indifferent &mdash; won't attack unprovoked, won't assist</td>
+      </tr>
+      <tr>
+        <td><strong>Friendly</strong></td>
+        <td>1</td>
+        <td>Positive disposition &mdash; will not attack, may cooperate</td>
+      </tr>
+      <tr>
+        <td><strong>Allied</strong></td>
+        <td>2</td>
+        <td>Same side &mdash; full cooperation, shared resources and information</td>
+      </tr>
+    </table>
+
+    <p>The numeric values allow easy comparison. Stances less than 0 are negative,
+      0 is neutral, and greater than 0 are positive. This makes range checks
+      straightforward in game code.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-1-setup">Step 1 &mdash; Setup</h2>
+    <p>Configure the basics and optionally link enemy databases.</p>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Class Prefix</strong><br>
+      Enter a prefix for generated types (e.g., "WarFactions" generates
+      <code>WarFactionsType.cs</code>, <code>WarFactionsDatabase.cs</code>, etc.)
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Enemy Databases (Optional)</strong><br>
+      Link Enemy Database ScriptableObjects if you want to reference enemy codes
+      within faction data. This is optional &mdash; factions work independently.
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="step-2-definitions">Step 2 &mdash; Definitions</h2>
+    <p>Define the dynamic property system for your factions. These properties are attached
+      to each faction definition, letting you store custom metadata.</p>
+
+    <ul>
+      <li><strong>Categories</strong> &mdash; Dropdown properties like Government Type, Alignment, Territory Size</li>
+      <li><strong>Flags</strong> &mdash; Boolean toggles like Is Playable, Has Territory, Is Hidden</li>
+      <li><strong>Numerics</strong> &mdash; Number fields like Reputation Threshold, Military Strength, Population</li>
+      <li><strong>Texts</strong> &mdash; String fields like Lore, Capital City, Leader Name</li>
+    </ul>
+
+    <p>This step also provides schema export and import for AI-assisted content creation.
+      The schema includes the relationship matrix, which round-trips through JSON import
+      with full symmetric validation.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-3-factions">Step 3 &mdash; Factions</h2>
+    <p>Build your factions in a split-panel editor. The left panel shows the faction list,
+      and the right panel shows the selected faction's details.</p>
+
+    <h3>Identity</h3>
+    <p>Each faction has a <strong>Name</strong>, <strong>Code</strong> (auto-generated from name),
+      and <strong>Description</strong>.</p>
+
+    <h3>Dynamic Properties</h3>
+    <p>All four property sections (Categories, Flags, Numerics, Texts) are always visible
+      with values for each property defined in Step 2.</p>
+
+    <h3>Relationships</h3>
+    <p>The relationships section shows a stance dropdown for every other faction in the
+      database. When you change A's stance toward B, B's stance toward A is automatically
+      updated to match (symmetric write).</p>
+
+    <div class="code-block">Relationships for "Humans":
+  Elves     [Friendly  v]
+  Orcs      [Hostile   v]
+  Undead    [Hostile   v]
+  Dwarves   [Allied    v]</div>
+
+    <p>Adding or removing a faction automatically expands or shrinks the relationship matrix
+      for all existing factions.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-4-generate">Step 4 &mdash; Generate</h2>
+    <p>Click <strong>Generate</strong> to create all output files using the standard two-phase process.</p>
+
+    <p>After generation, your project will contain:</p>
+    <div class="file-tree">Assets/
+&boxur;&boxh; Generated/
+    &boxvr;&boxh; Factions/Scripts/
+    &boxv;   &boxvr;&boxh; <span class="cs-file">WarFactionsType.cs</span>              (enum)
+    &boxv;   &boxvr;&boxh; <span class="cs-file">WarFactionsDatabase.cs</span>          (ScriptableObject)
+    &boxv;   &boxur;&boxh; Editor/
+    &boxv;       &boxur;&boxh; <span class="cs-file">WarFactionsDatabaseEditor.cs</span>  (custom inspector)
+    &boxur;&boxh; Factions/Data/
+        &boxur;&boxh; WarFactionsDatabase.asset       (your data)</div>
+
+    <p>The generated custom editor features a split-panel layout with search, sort, pagination,
+      bulk operations, dynamic property editing, and per-faction relationship editing with
+      symmetric matrix writes.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-helper-simplefactionhelper">Runtime Helper: SimpleFactionHelper</h2>
+    <p><code>SimpleFactionHelper</code> is a static helper class that provides convenience
+      methods for querying faction relationships beyond what
+      <code>ISimpleFactionDataSource</code> offers directly.</p>
+
+    <h3>Using the Interface Directly</h3>
+    <div class="code-block">using SimpleEnemyForge;
+
+var db = factionDatabase as ISimpleFactionDataSource;
+
+// Get the stance between two factions
+SimpleFactionStance stance = db.GetRelationship("HUMANS", "ORCS");
+// stance = SimpleFactionStance.Hostile (-2)
+
+// Check specific relationships
+bool hostile = db.IsHostile("HUMANS", "ORCS");       // true
+bool allied = db.IsAllied("HUMANS", "ELVES");        // false
+bool friendly = db.IsFriendly("HUMANS", "ELVES");    // true (Friendly or Allied)
+
+// Get all factions hostile to Humans
+string[] enemies = db.GetHostileFactions("HUMANS");   // ["ORCS", "UNDEAD"]
+
+// Get all factions allied with Humans
+string[] allies = db.GetAlliedFactions("HUMANS");     // ["DWARVES"]</div>
+
+    <h3>Using SimpleFactionHelper</h3>
+    <div class="code-block">using SimpleEnemyForge;
+
+var db = factionDatabase as ISimpleFactionDataSource;
+
+// Check if hostile or unfriendly (stance &lt; Neutral)
+bool isEnemy = SimpleFactionHelper.IsHostileOrUnfriendly(db, "HUMANS", "ORCS");
+// true
+
+// Check if friendly or allied (stance &gt; Neutral)
+bool isFriend = SimpleFactionHelper.IsFriendlyOrAllied(db, "HUMANS", "ELVES");
+// true
+
+// Get the numeric stance value (-2 to 2)
+int stanceValue = SimpleFactionHelper.GetStanceValue(db, "HUMANS", "ORCS");
+// -2
+
+// Get all factions with a specific stance toward a faction
+string[] hostiles = SimpleFactionHelper.GetFactionsWithStance(
+    db, "HUMANS", SimpleFactionStance.Hostile);
+// ["ORCS", "UNDEAD"]
+
+// Get all non-hostile factions (Unfriendly, Neutral, Friendly, or Allied)
+string[] nonHostile = SimpleFactionHelper.GetNonHostileFactions(db, "HUMANS");
+// ["ELVES", "DWARVES"]</div>
+
+    <h3>Helper Methods</h3>
+    <table>
+      <tr>
+        <th>Method</th>
+        <th>Returns</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>IsHostileOrUnfriendly(db, codeA, codeB)</code></td>
+        <td>bool</td>
+        <td>True if stance is Hostile or Unfriendly (value &lt; 0).</td>
+      </tr>
+      <tr>
+        <td><code>IsFriendlyOrAllied(db, codeA, codeB)</code></td>
+        <td>bool</td>
+        <td>True if stance is Friendly or Allied (value &gt; 0).</td>
+      </tr>
+      <tr>
+        <td><code>GetStanceValue(db, codeA, codeB)</code></td>
+        <td>int</td>
+        <td>Returns the numeric stance value from -2 (Hostile) to 2 (Allied).</td>
+      </tr>
+      <tr>
+        <td><code>GetFactionsWithStance(db, code, stance)</code></td>
+        <td>string[]</td>
+        <td>Returns all faction codes that have the exact specified stance toward the given faction.</td>
+      </tr>
+      <tr>
+        <td><code>GetNonHostileFactions(db, code)</code></td>
+        <td>string[]</td>
+        <td>Returns all faction codes with stance of Unfriendly or higher (not Hostile).</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-data-structures">Runtime Data Structures</h2>
+
+    <h3>SimpleFactionStance (Enum)</h3>
+    <p>The stance enum with integer values for easy comparison.</p>
+    <div class="code-block">public enum SimpleFactionStance
+{
+    Hostile    = -2,  // Attack on sight
+    Unfriendly = -1,  // May attack under conditions
+    Neutral    =  0,  // Indifferent
+    Friendly   =  1,  // Won't attack, may cooperate
+    Allied     =  2   // Full cooperation
+}</div>
+
+    <h3>SimpleFactionDefinition</h3>
+    <p>A single faction with identity, color, and dynamic properties.</p>
+    <div class="code-block">public struct SimpleFactionDefinition
+{
+    public string code;              // Unique identifier (e.g., "UNDEAD")
+    public string name;              // Display name (e.g., "The Undead")
+    public string description;       // Description
+    public Color color;              // Editor display color
+
+    // Dynamic properties
+    public int[] categoryValues;
+    public bool[] flagValues;
+    public float[] numericValues;
+    public string[] textValues;
+}</div>
+
+    <h3>Relationship Matrix</h3>
+    <p>The relationship matrix is stored as a flat <code>List&lt;int&gt;</code> in row-major order.
+      For N factions, the matrix has N&times;N entries. To get the stance from faction
+      index A to faction index B:</p>
+    <div class="code-block">// Row-major indexing
+int stanceValue = relationshipMatrix[factionIndexA * factionCount + factionIndexB];
+SimpleFactionStance stance = (SimpleFactionStance)stanceValue;</div>
+
+    <p>In practice, you should use the <code>ISimpleFactionDataSource</code> interface
+      methods rather than indexing the matrix directly.</p>
+
+    <h3>ISimpleFactionDataSource</h3>
+    <p>Interface implemented by generated faction databases.</p>
+    <div class="code-block">public interface ISimpleFactionDataSource
+{
+    // Faction access
+    int FactionCount { get; }
+    string[] GetFactionNames();
+    string[] GetFactionCodes();
+    SimpleFactionDefinition[] GetFactionDefinitions();
+
+    // Relationship queries
+    SimpleFactionStance GetRelationship(string codeA, string codeB);
+    SimpleFactionStance GetRelationship(int indexA, int indexB);
+
+    // Convenience helpers
+    bool IsHostile(string codeA, string codeB);
+    bool IsAllied(string codeA, string codeB);
+    bool IsFriendly(string codeA, string codeB);
+    string[] GetHostileFactions(string factionCode);
+    string[] GetAlliedFactions(string factionCode);
+
+    // Metadata access
+    string[] GetCategoryLabels();
+    string[] GetCategoryEntries(int categoryIndex);
+    string[] GetFlagNames();
+    string[] GetNumericNames();
+    string[] GetTextNames();
+}</div>
+  </div>
+
+  <div class="section">
+    <h2 id="tips">Tips</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Start with 3-4 Factions</h4>
+        <p>Begin with a small number of factions to keep relationships manageable. You can
+          always add more later &mdash; the matrix expands automatically. A classic setup
+          might be Players, Neutral Wildlife, Enemy Horde, and Undead.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Leverage Symmetric Writes</h4>
+        <p>The wizard and generated editor both enforce symmetric relationships automatically.
+          When you set Humans&rarr;Orcs to Hostile, Orcs&rarr;Humans is updated to match.
+          You only need to define each relationship once.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Use Dynamic Properties for Traits</h4>
+        <p>Store faction-specific metadata in dynamic properties. Use numerics for Military
+          Strength or Reputation Threshold, categories for Government Type or Alignment,
+          and texts for lore, leader names, or capital cities.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Matrix Grows Quadratically</h4>
+        <p>The relationship matrix has N&times;N cells. 5 factions produce 25 cells (manageable),
+          but 20 factions produce 400 cells. Keep faction count reasonable for your game's
+          needs &mdash; most games work well with 4-8 factions.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="behavior-forge.html">&larr; Behavior Forge</a>
+    <a href="schema-export.html">AI Workflow &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

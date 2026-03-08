@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scaling Forge - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html" class="active">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Scaling Forge
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#scaling-types">The 6 Scaling Types</a></li>
+        <li><a href="#step-1-setup">Step 1 &mdash; Setup</a></li>
+        <li><a href="#step-2-scaling-rules">Step 2 &mdash; Scaling Rules</a></li>
+        <li><a href="#step-3-generate">Step 3 &mdash; Generate</a></li>
+        <li><a href="#runtime-helper">Runtime Helper</a></li>
+        <li><a href="#runtime-data-structures">Runtime Data Structures</a></li>
+        <li><a href="#interface-reference">Interface Reference</a></li>
+        <li><a href="#tips">Tips</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h1 id="introduction">Scaling Forge</h1>
+    <p>Scaling Forge creates profiles that define how enemy numeric properties (HP, ATK, DEF, Speed,
+      etc.) change as a function of level or difficulty. Instead of manually entering stat values
+      for every level, you define a formula and let the math do the work.</p>
+
+    <p>Each scaling profile contains rules &mdash; one per numeric property you want to scale.
+      A profile is typically paired with an enemy code (e.g., the "GOBLIN_WARRIOR" profile
+      scales HP, ATK, and DEF for goblins), but you can also create shared profiles like
+      "DEFAULT_SCALING" that apply to many enemies.</p>
+
+    <p>Open the wizard via <code>Window &rsaquo; Simple Enemy Forge &rsaquo; Scaling Forge Wizard</code>.</p>
+    <p>Scaling Forge has <strong>3 steps</strong>: Setup, Scaling Rules, Generate. There is no
+      Definitions step &mdash; Scaling Forge reads its numeric property names directly from the
+      linked Enemy Database.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="scaling-types">The 6 Scaling Types</h2>
+    <p>Each scaling rule specifies one of six types that determines how the base value transforms
+      with level:</p>
+
+    <table>
+      <tr>
+        <th>Type</th>
+        <th>Formula</th>
+        <th>Use Case</th>
+      </tr>
+      <tr>
+        <td><strong>None</strong></td>
+        <td><code>value = base</code></td>
+        <td>No scaling &mdash; value stays constant at all levels</td>
+      </tr>
+      <tr>
+        <td><strong>Linear</strong></td>
+        <td><code>base + (level - 1) * increment</code></td>
+        <td>Steady, predictable progression. Good for HP, basic stats.</td>
+      </tr>
+      <tr>
+        <td><strong>Percentage</strong></td>
+        <td><code>base * (1 + (level - 1) * percentage / 100)</code></td>
+        <td>Proportional growth. Higher base values scale faster in absolute terms.</td>
+      </tr>
+      <tr>
+        <td><strong>Exponential</strong></td>
+        <td><code>base * pow(exponentialBase, level - 1)</code></td>
+        <td>Rapid power growth. Use sparingly &mdash; values explode quickly.</td>
+      </tr>
+      <tr>
+        <td><strong>Curve</strong></td>
+        <td><code>base + curve.Evaluate(level / maxLevel) * multiplier</code></td>
+        <td>Full control via AnimationCurve. Design any progression shape.</td>
+      </tr>
+      <tr>
+        <td><strong>Step</strong></td>
+        <td>Lookup table of (level, value) pairs</td>
+        <td>Manual breakpoints. At level X, value becomes Y. No interpolation.</td>
+      </tr>
+    </table>
+
+    <h3>Formula Examples</h3>
+
+    <h4>Linear</h4>
+    <div class="code-block">// HP scaling: base=100, increment=25
+// Level 1:  100 + (1-1) * 25 = 100
+// Level 5:  100 + (5-1) * 25 = 200
+// Level 10: 100 + (10-1) * 25 = 325</div>
+
+    <h4>Percentage</h4>
+    <div class="code-block">// ATK scaling: base=50, percentage=15
+// Level 1:  50 * (1 + 0 * 0.15) = 50
+// Level 5:  50 * (1 + 4 * 0.15) = 80
+// Level 10: 50 * (1 + 9 * 0.15) = 117.5</div>
+
+    <h4>Exponential</h4>
+    <div class="code-block">// Gold reward scaling: base=10, exponentialBase=1.2
+// Level 1:  10 * pow(1.2, 0) = 10
+// Level 5:  10 * pow(1.2, 4) = 20.74
+// Level 10: 10 * pow(1.2, 9) = 51.60</div>
+
+    <h4>Step</h4>
+    <div class="code-block">// Defense tier scaling: manual breakpoints
+// Steps: (1, 10), (5, 25), (10, 50), (20, 100)
+// Level 1:  10
+// Level 3:  10  (no step at 3, uses level 1 value)
+// Level 7:  25  (uses level 5 step)
+// Level 15: 50  (uses level 10 step)
+// Level 20: 100</div>
+  </div>
+
+  <div class="section">
+    <h2 id="step-1-setup">Step 1 &mdash; Setup</h2>
+
+    <h3>Link Enemy Database</h3>
+    <p>Scaling Forge requires exactly one Enemy Database. The wizard reads the database's
+      <strong>numeric property names</strong> (e.g., HP, ATK, DEF, Speed) and uses them as
+      the target properties for scaling rules. If your Enemy Database has no numeric
+      properties defined, you will need to add some in <a href="enemy-forge.html">Enemy Forge</a>
+      first.</p>
+
+    <h3>Output Configuration</h3>
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Description</th>
+        <th>Example</th>
+      </tr>
+      <tr>
+        <td><strong>Database Name</strong></td>
+        <td>Display name for the generated asset</td>
+        <td>My Scaling Profiles</td>
+      </tr>
+      <tr>
+        <td><strong>Type Prefix</strong></td>
+        <td>Prefix for generated C# types</td>
+        <td>My</td>
+      </tr>
+      <tr>
+        <td><strong>Namespace</strong></td>
+        <td>C# namespace for generated code</td>
+        <td>MyGame.Data</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="step-2-scaling-rules">Step 2 &mdash; Scaling Rules</h2>
+    <p>The main editing step uses a split-panel layout:</p>
+
+    <h3>Left Panel &mdash; Profile List</h3>
+    <ul>
+      <li><strong>Search</strong> &mdash; Filter profiles by name or code</li>
+      <li><strong>Sort</strong> &mdash; Sort alphabetically by name or code</li>
+      <li><strong>Multi-select</strong> &mdash; Checkbox selection for bulk operations</li>
+      <li><strong>Pagination</strong> &mdash; Toggle between Show All and paginated view</li>
+    </ul>
+
+    <h3>Right Panel &mdash; Profile Editor</h3>
+    <p>Select a profile from the list to edit:</p>
+
+    <h4>Identity</h4>
+    <p>Name, Code (with Auto toggle), and Description.</p>
+
+    <h4>Rules</h4>
+    <p>Each profile contains a ReorderableList of <strong>rules</strong>. Each rule targets
+      one numeric property from the linked Enemy Database:</p>
+
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><strong>Target Property</strong></td>
+        <td>Dropdown of numeric property names from the enemy database (HP, ATK, DEF, etc.)</td>
+      </tr>
+      <tr>
+        <td><strong>Scaling Type</strong></td>
+        <td>Dropdown: None, Linear, Percentage, Exponential, Curve, Step</td>
+      </tr>
+    </table>
+
+    <p>The remaining fields change based on the selected scaling type:</p>
+
+    <table>
+      <tr>
+        <th>Scaling Type</th>
+        <th>Visible Parameters</th>
+      </tr>
+      <tr>
+        <td><strong>None</strong></td>
+        <td>(no parameters)</td>
+      </tr>
+      <tr>
+        <td><strong>Linear</strong></td>
+        <td><code>increment</code> &mdash; value added per level</td>
+      </tr>
+      <tr>
+        <td><strong>Percentage</strong></td>
+        <td><code>percentage</code> &mdash; percent increase per level</td>
+      </tr>
+      <tr>
+        <td><strong>Exponential</strong></td>
+        <td><code>exponentialBase</code> &mdash; base of the exponentiation</td>
+      </tr>
+      <tr>
+        <td><strong>Curve</strong></td>
+        <td><code>curve</code> (AnimationCurve), <code>curveMultiplier</code>, <code>curveMaxLevel</code></td>
+      </tr>
+      <tr>
+        <td><strong>Step</strong></td>
+        <td><code>steps</code> &mdash; ReorderableList of (level, value) pairs, sorted by level</td>
+      </tr>
+    </table>
+
+    <h4>Formula HelpBox</h4>
+    <p>Below each rule, a HelpBox displays the active equation using the rule's current parameters.
+      This makes it easy to verify your math at a glance:</p>
+    <div class="code-block">// Example HelpBox contents:
+Linear: base + (level - 1) * 25.0
+Percentage: base * (1 + (level - 1) * 15.0 / 100)
+Exponential: base * pow(1.2, level - 1)
+Step: lookup table with 4 entries</div>
+
+    <h4>Slider Preview</h4>
+    <p>At the bottom of the profile editor, an <strong>IntSlider</strong> lets you pick a preview
+      level. A 5-column table shows the scaling results for every rule in the profile:</p>
+
+    <table>
+      <tr>
+        <th>Column</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><strong>Property</strong></td>
+        <td>The numeric property name</td>
+      </tr>
+      <tr>
+        <td><strong>Type</strong></td>
+        <td>The scaling type (Linear, Exponential, etc.)</td>
+      </tr>
+      <tr>
+        <td><strong>Base</strong></td>
+        <td>The unscaled base value from the enemy database</td>
+      </tr>
+      <tr>
+        <td><strong>Scaled</strong></td>
+        <td>The computed value at the selected level</td>
+      </tr>
+      <tr>
+        <td><strong>Change</strong></td>
+        <td>Delta percentage from base (e.g., +150%)</td>
+      </tr>
+    </table>
+
+    <p>This gives you immediate visual feedback on how your scaling rules behave across the
+      level range.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-3-generate">Step 3 &mdash; Generate</h2>
+    <p>Same two-phase generation as all forges:</p>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Phase 1 &mdash; Generate Scripts</strong><br>
+      Writes C# source files, triggers <code>AssetDatabase.Refresh()</code> and domain reload.
+    </div>
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Phase 2 &mdash; Create Asset</strong><br>
+      <code>[InitializeOnLoad]</code> handler creates the ScriptableObject from temporary JSON data.
+    </div>
+
+    <h3>Generated Files</h3>
+    <table>
+      <tr>
+        <th>File</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>{Prefix}ScalingType.cs</code></td>
+        <td>Enum with one entry per scaling profile code</td>
+      </tr>
+      <tr>
+        <td><code>{Prefix}ScalingDatabase.cs</code></td>
+        <td>ScriptableObject implementing <code>ISimpleScalingDataSource</code></td>
+      </tr>
+      <tr>
+        <td><code>Editor/{Prefix}ScalingDatabaseEditor.cs</code></td>
+        <td>Custom Inspector with split panel, slider preview, nested rules with foldouts</td>
+      </tr>
+      <tr>
+        <td><code>{Prefix}ScalingDatabase.asset</code></td>
+        <td>The data asset</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-helper">Runtime Helper &mdash; SimpleScalingHelper</h2>
+    <p>A static utility class that computes scaled values using the same formulas as the generated
+      databases. Use this when you need to scale values outside of the database's
+      <code>GetScaledValue</code> method.</p>
+
+    <h3>ComputeScaledValue</h3>
+    <div class="code-block">// Apply a single scaling rule to a base value
+float scaledHP = SimpleScalingHelper.ComputeScaledValue(rule, baseHP, level);</div>
+
+    <h3>ScaleAllNumerics</h3>
+    <div class="code-block">// Scale an entire array of numeric values using a profile
+// Returns a NEW array - never mutates the input
+float[] baseValues = new float[] { 100f, 50f, 30f }; // HP, ATK, DEF
+float[] scaledValues = SimpleScalingHelper.ScaleAllNumerics(profile, baseValues, level);</div>
+
+    <h3>ScaleEnemy</h3>
+    <div class="code-block">// Scale an enemy's numeric values using a scaling profile.
+// Returns a new float array of scaled numerics — does not modify the enemy struct.
+float[] scaled = SimpleScalingHelper.ScaleEnemy(enemy, profile, level);
+
+// Overload with difficulty multiplier (useful for wave loop scaling).
+// All scaled values are multiplied by the difficulty multiplier after scaling.
+float[] scaledHard = SimpleScalingHelper.ScaleEnemy(enemy, profile, level, 1.2f);</div>
+
+    <h3>Using the Generated Database Directly</h3>
+    <div class="code-block">// The generated database also implements GetScaledValue directly
+ISimpleScalingDataSource scalingDB = myScalingDatabase as ISimpleScalingDataSource;
+
+// Get a scaled value for a specific profile, property, and level
+float scaledHP = scalingDB.GetScaledValue("GOBLIN_WARRIOR", 0, baseHP, level);
+// Parameters: profileCode, numericIndex, baseValue, level
+
+// Get the numeric property names to find the right index
+string[] numericNames = scalingDB.GetNumericNames();
+int hpIndex = System.Array.IndexOf(numericNames, "HP");
+float scaledHP2 = scalingDB.GetScaledValue("GOBLIN_WARRIOR", hpIndex, baseHP, level);</div>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-data-structures">Runtime Data Structures</h2>
+
+    <h3>SimpleScalingStep</h3>
+    <div class="code-block">public struct SimpleScalingStep
+{
+    public int level;    // Level at which this value takes effect
+    public float value;  // The value to use (absolute, not additive)
+}</div>
+
+    <h3>SimpleScalingRule</h3>
+    <div class="code-block">public struct SimpleScalingRule
+{
+    public int numericIndex;            // Index into enemy database's numeric definitions
+    public SimpleScalingType scalingType; // None, Linear, Percentage, Exponential, Curve, Step
+
+    // Linear parameters
+    public float increment;             // Value added per level
+
+    // Percentage parameters
+    public float percentage;            // Percent increase per level
+
+    // Exponential parameters
+    public float exponentialBase;       // Base of exponentiation
+
+    // Curve parameters
+    public AnimationCurve curve;        // Mapping normalized level (0-1) to multiplier
+    public float curveMultiplier;       // Scales the curve output
+    public int curveMaxLevel;           // Maximum level for normalization
+
+    // Step parameters
+    public SimpleScalingStep[] steps;   // Level-value lookup table
+}</div>
+
+    <h3>SimpleScalingProfile</h3>
+    <div class="code-block">public struct SimpleScalingProfile
+{
+    public string code;                  // Unique identifier (e.g., "GOBLIN_WARRIOR")
+    public string name;                  // Display name
+    public string description;           // Optional description
+    public SimpleScalingRule[] rules;    // Rules for individual numeric properties
+}</div>
+  </div>
+
+  <div class="section">
+    <h2 id="interface-reference">Interface Reference &mdash; ISimpleScalingDataSource</h2>
+
+    <table>
+      <tr>
+        <th>Member</th>
+        <th>Returns</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>ProfileCount</code></td>
+        <td><code>int</code></td>
+        <td>Total number of scaling profiles</td>
+      </tr>
+      <tr>
+        <td><code>GetScalingProfiles()</code></td>
+        <td><code>SimpleScalingProfile[]</code></td>
+        <td>Get all scaling profiles</td>
+      </tr>
+      <tr>
+        <td><code>GetScalingProfile(string code)</code></td>
+        <td><code>SimpleScalingProfile?</code></td>
+        <td>Get a profile by code, or null if not found</td>
+      </tr>
+      <tr>
+        <td><code>GetProfileCodes()</code></td>
+        <td><code>string[]</code></td>
+        <td>Get all profile codes</td>
+      </tr>
+      <tr>
+        <td><code>GetNumericNames()</code></td>
+        <td><code>string[]</code></td>
+        <td>Get numeric property names (copied from enemy DB at generation time)</td>
+      </tr>
+      <tr>
+        <td><code>GetScaledValue(string profileCode, int numericIndex, float baseValue, int level)</code></td>
+        <td><code>float</code></td>
+        <td>Compute the scaled value for a specific profile, property, base value, and level</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="tips">Tips</h2>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Start with Linear</h4>
+        <p>Linear scaling is the easiest to understand and balance. Start there for most stats
+          (HP, ATK, DEF), then switch to other types only when you need specific curve shapes.
+          Percentage is a natural next step for proportional growth.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Use Step for Manual Control</h4>
+        <p>Step scaling gives you complete control over exact values at specific levels. It is
+          ideal for tier-based systems (Bronze/Silver/Gold) or when designers need to hand-tune
+          specific breakpoints rather than rely on formulas.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Preview with the Slider</h4>
+        <p>Always use the slider preview to check your scaling at extreme levels. A formula that
+          looks fine at level 10 might produce absurd values at level 50. The Change% column
+          makes it easy to spot runaway scaling.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Test at Extremes</h4>
+        <p>Check level 1 (should match base values), your expected mid-game level, and your
+          max level. Exponential scaling in particular can produce values that break game balance
+          if the exponentialBase is too high. A value of 1.05-1.15 is usually safe.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="spawn-forge.html">&larr; Spawn Forge</a>
+    <a href="wave-forge.html">Wave Forge &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

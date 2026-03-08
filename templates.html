@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Templates - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html" class="active">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Templates
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#genre-templates">Genre Templates</a></li>
+        <li><a href="#template-overview">Template Overview</a></li>
+        <li><a href="#generic-rpg">Generic RPG</a></li>
+        <li><a href="#soulslike">Soulslike</a></li>
+        <li><a href="#survival-horror">Survival / Horror</a></li>
+        <li><a href="#tower-defense">Tower Defense</a></li>
+        <li><a href="#sci-fi-shooter">Sci-Fi / Shooter</a></li>
+        <li><a href="#rts-strategy">RTS / Strategy</a></li>
+        <li><a href="#generated-custom-editors">Generated Custom Editors</a></li>
+        <li><a href="#tips">Tips</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <!-- ======================================================================= -->
+  <!-- OVERVIEW -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h1>Genre Templates</h1>
+    <p>Simple Enemy Forge includes 6 genre templates that pre-populate your property definitions
+      (categories, flags, numerics, texts) and example enemies in a single click. Templates are
+      applied in <strong>Enemy Forge Step 1 (Setup)</strong> and serve as starting points that you
+      can freely modify to match your game.</p>
+
+    <div class="info">
+      <strong>Templates only affect definitions.</strong> Applying a template populates Step 2
+      (Definitions) and optionally adds example enemies to Step 3 (Enemies). It does not lock you
+      into any structure &mdash; add, remove, or rename any property after applying.
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TEMPLATE OVERVIEW TABLE -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="template-overview">Template Overview</h2>
+
+    <table>
+      <tr>
+        <th>Template</th>
+        <th>Categories</th>
+        <th>Flags</th>
+        <th>Numerics</th>
+        <th>Texts</th>
+        <th>Examples</th>
+        <th>Focus</th>
+      </tr>
+      <tr>
+        <td><strong><a href="#generic-rpg">Generic RPG</a></strong></td>
+        <td>4</td>
+        <td>6</td>
+        <td>10</td>
+        <td>2</td>
+        <td>3</td>
+        <td>Classic RPG enemies with types, ranks, elements, base stats</td>
+      </tr>
+      <tr>
+        <td><strong><a href="#soulslike">Soulslike</a></strong></td>
+        <td>4</td>
+        <td>5</td>
+        <td>15</td>
+        <td>3</td>
+        <td>3</td>
+        <td>Dark fantasy with poise, stagger, weakness, elemental defenses</td>
+      </tr>
+      <tr>
+        <td><strong><a href="#survival-horror">Survival / Horror</a></strong></td>
+        <td>5</td>
+        <td>8</td>
+        <td>12</td>
+        <td>2</td>
+        <td>3</td>
+        <td>Detection, stealth, fear, infection, spawn triggers</td>
+      </tr>
+      <tr>
+        <td><strong><a href="#tower-defense">Tower Defense</a></strong></td>
+        <td>4</td>
+        <td>6</td>
+        <td>10</td>
+        <td>1</td>
+        <td>3</td>
+        <td>Speed, path, armor type, special abilities, wave values</td>
+      </tr>
+      <tr>
+        <td><strong><a href="#sci-fi-shooter">Sci-Fi / Shooter</a></strong></td>
+        <td>5</td>
+        <td>5</td>
+        <td>14</td>
+        <td>2</td>
+        <td>3</td>
+        <td>Shield types, factions, weapon loadouts, weak points</td>
+      </tr>
+      <tr>
+        <td><strong><a href="#rts-strategy">RTS / Strategy</a></strong></td>
+        <td>6</td>
+        <td>8</td>
+        <td>16</td>
+        <td>2</td>
+        <td>4</td>
+        <td>Unit class, population, build time, resources, formations</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- GENERIC RPG -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="generic-rpg">Generic RPG</h2>
+    <p>Standard RPG enemy system with types, ranks, elements, combat stats, and reward values.
+      Works for most traditional RPGs, JRPGs, action RPGs, and MMOs.</p>
+
+    <h3>Categories (4)</h3>
+    <ul>
+      <li><strong>Enemy Type</strong> &mdash; Beast, Humanoid, Undead, Demon, Dragon, Elemental, Construct, Plant</li>
+      <li><strong>Rank</strong> &mdash; Minion, Normal, Elite, Mini-Boss, Boss, Raid Boss</li>
+      <li><strong>Element</strong> &mdash; None, Fire, Ice, Lightning, Earth, Wind, Water, Light, Dark</li>
+      <li><strong>Weakness</strong> (multi-select) &mdash; None, Fire, Ice, Lightning, Earth, Wind, Water, Light, Dark</li>
+    </ul>
+
+    <h3>Flags (6)</h3>
+    <ul>
+      <li>Is Boss, Is Flying, Is Undead, Respawns, Is Aggressive, Can Be Stunned</li>
+    </ul>
+
+    <h3>Numerics (10)</h3>
+    <ul>
+      <li>HP, MP, Attack, Defense, Magic Attack, Magic Defense, Speed, Level, EXP Reward, Gold Reward</li>
+    </ul>
+
+    <h3>Texts (2)</h3>
+    <ul>
+      <li>Bestiary Entry (4 lines), Combat Notes (2 lines)</li>
+    </ul>
+
+    <h3>Example Enemies</h3>
+    <ul>
+      <li><strong>Forest Wolf</strong> &mdash; Beast / Normal / No element, pack hunter with low stats</li>
+      <li><strong>Skeleton Knight</strong> &mdash; Undead / Normal / Dark element, armored melee fighter</li>
+      <li><strong>Ancient Dragon</strong> &mdash; Dragon / Boss / Fire element, multi-phase flight boss</li>
+    </ul>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SOULSLIKE -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="soulslike">Soulslike</h2>
+    <p>Soulslike enemy system with poise, stagger thresholds, damage types, weakness multipliers,
+      and multi-phase boss support. Designed for punishing, pattern-based combat.</p>
+
+    <h3>Categories (4)</h3>
+    <ul>
+      <li><strong>Enemy Class</strong> &mdash; Hollow, Knight, Beast, Aberration, Demigod, Dragon, Spirit, Automaton</li>
+      <li><strong>Size</strong> &mdash; Small, Medium, Large, Huge, Colossal</li>
+      <li><strong>Damage Type</strong> (multi-select) &mdash; Physical, Magic, Fire, Lightning, Holy, Frost, Poison, Bleed</li>
+      <li><strong>Weakness</strong> (multi-select) &mdash; None, Physical, Magic, Fire, Lightning, Holy, Frost, Bleed</li>
+    </ul>
+
+    <h3>Flags (5)</h3>
+    <ul>
+      <li>Is Boss, Is Parryable, Is Backstabbable, Has Phases, Respawns On Rest</li>
+    </ul>
+
+    <h3>Numerics (15)</h3>
+    <ul>
+      <li>HP, FP, Physical ATK, Physical DEF, Magic DEF, Fire DEF, Lightning DEF, Holy DEF,
+        Poise, Stagger Threshold, Phase Count, Souls Reward, Bleed Resist, Poison Resist, Frost Resist</li>
+    </ul>
+
+    <h3>Texts (3)</h3>
+    <ul>
+      <li>Lore (4 lines), Combat Strategy (3 lines), Location (1 line)</li>
+    </ul>
+
+    <h3>Example Enemies</h3>
+    <ul>
+      <li><strong>Hollow Soldier</strong> &mdash; Hollow / Medium, basic parryable patrol enemy</li>
+      <li><strong>Abyssal Guardian</strong> &mdash; Knight / Large, multi-phase boss corrupted by the Abyss with high poise</li>
+      <li><strong>Crystal Lizard</strong> &mdash; Beast / Small, timid creature that flees on sight and drops upgrade materials</li>
+    </ul>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SURVIVAL HORROR -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="survival-horror">Survival / Horror</h2>
+    <p>Survival horror enemy system with detection ranges, aggro behavior, sensory systems,
+      infection/contamination mechanics, and fear factor. For horror, zombie, and survival games.</p>
+
+    <h3>Categories (5)</h3>
+    <ul>
+      <li><strong>Creature Type</strong> &mdash; Zombie, Mutant, Parasite, Ghost, Stalker, Swarm, Abomination, Human</li>
+      <li><strong>Threat Level</strong> &mdash; Nuisance, Moderate, Dangerous, Lethal, Unkillable</li>
+      <li><strong>Movement Type</strong> &mdash; Shamble, Walk, Run, Crawl, Lunge, Teleport, Float</li>
+      <li><strong>Damage Type</strong> (multi-select) &mdash; Blunt, Slash, Bite, Grab, Acid, Psychic, Explosion, Infection</li>
+      <li><strong>Vulnerability</strong> (multi-select) &mdash; None, Fire, Headshot, Light, Sound, Electricity, Explosives, Melee</li>
+    </ul>
+
+    <h3>Flags (8)</h3>
+    <ul>
+      <li>Can Infect, Reacts To Sound, Reacts To Light, Can Open Doors, Can Climb, Plays Dead,
+        Alerts Others, Drops Loot</li>
+    </ul>
+
+    <h3>Numerics (12)</h3>
+    <ul>
+      <li>HP, Damage (range), Move Speed, Detection Range, Aggro Range, Sound Sensitivity,
+        Infection Chance, Fear Factor, Headshot Multiplier, Attack Cooldown, Spawn Weight,
+        Corpse Linger Time</li>
+    </ul>
+
+    <h3>Texts (2)</h3>
+    <ul>
+      <li>Bestiary Entry (4 lines), Survival Tips (3 lines)</li>
+    </ul>
+
+    <h3>Example Enemies</h3>
+    <ul>
+      <li><strong>Shambler</strong> &mdash; Zombie / Nuisance, slow rotting corpse attracted to noise</li>
+      <li><strong>Stalker</strong> &mdash; Stalker / Dangerous, evolved infected with heightened senses and terrifying speed</li>
+      <li><strong>Bloater</strong> &mdash; Mutant / Lethal, massively swollen infected that explodes on death releasing toxic spores</li>
+    </ul>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TOWER DEFENSE -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="tower-defense">Tower Defense</h2>
+    <p>Tower defense enemy system with movement types, armor categories, resistances, special abilities,
+      and wave/economy values. For TD, strategy, and base defense games.</p>
+
+    <h3>Categories (4)</h3>
+    <ul>
+      <li><strong>Unit Type</strong> &mdash; Infantry, Armored, Fast, Flying, Burrowing, Boss, Swarm, Healer</li>
+      <li><strong>Armor Type</strong> &mdash; Unarmored, Light, Medium, Heavy, Fortified, Magic</li>
+      <li><strong>Size</strong> &mdash; Tiny, Small, Medium, Large, Massive</li>
+      <li><strong>Resistance</strong> (multi-select) &mdash; None, Fire, Ice, Lightning, Poison, Physical</li>
+    </ul>
+
+    <h3>Flags (6)</h3>
+    <ul>
+      <li>Is Flying, Is Burrowing, Is Stealth, Splits On Death, Heals Nearby, Buffs Nearby</li>
+    </ul>
+
+    <h3>Numerics (10)</h3>
+    <ul>
+      <li>HP, Armor, Move Speed, Bounty, Lives Cost, Spawn Count, Spawn Interval,
+        Split Count, Heal Rate, Wave Value</li>
+    </ul>
+
+    <h3>Texts (1)</h3>
+    <ul>
+      <li>Description (2 lines)</li>
+    </ul>
+
+    <h3>Example Enemies</h3>
+    <ul>
+      <li><strong>Goblin Runner</strong> &mdash; Fast / Unarmored, cheap swarm unit in large groups</li>
+      <li><strong>Iron Golem</strong> &mdash; Armored / Fortified, slow high-HP tank that absorbs tower damage</li>
+      <li><strong>Wyvern</strong> &mdash; Flying / Light, aerial unit that bypasses ground defenses</li>
+    </ul>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SCI-FI SHOOTER -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="sci-fi-shooter">Sci-Fi / Shooter</h2>
+    <p>Sci-fi shooter enemy system with armor types, shield systems, weapon loadouts, weak points,
+      and combat AI profiles. For FPS, TPS, and sci-fi action games.</p>
+
+    <h3>Categories (5)</h3>
+    <ul>
+      <li><strong>Enemy Class</strong> &mdash; Grunt, Soldier, Heavy, Sniper, Engineer, Drone, Mech, Elite</li>
+      <li><strong>Faction</strong> &mdash; Raiders, Military, Alien, Robot, Mutant, Pirate, Corporate</li>
+      <li><strong>Armor Type</strong> &mdash; None, Light Suit, Medium Plating, Heavy Plating, Energy Shield, Composite</li>
+      <li><strong>Weapon Type</strong> (multi-select) &mdash; Melee, Pistol, Rifle, Shotgun, Sniper, Launcher, Energy, Flamethrower</li>
+      <li><strong>Weak Point</strong> (multi-select) &mdash; None, Head, Back, Legs, Power Core, Fuel Tank, Antenna, Eye</li>
+    </ul>
+
+    <h3>Flags (5)</h3>
+    <ul>
+      <li>Has Shields, Uses Cover, Can Flank, Throws Grenades, Calls Reinforcements</li>
+    </ul>
+
+    <h3>Numerics (14)</h3>
+    <ul>
+      <li>HP, Shield HP, Shield Regen Rate, Armor Rating, Damage Per Shot (range), Fire Rate,
+        Accuracy, Detection Range, Move Speed, Weak Point Multiplier, XP Reward, Threat Level,
+        Grenade Cooldown, Shield Regen Delay</li>
+    </ul>
+
+    <h3>Texts (2)</h3>
+    <ul>
+      <li>Intel Report (3 lines), Tactical Notes (2 lines)</li>
+    </ul>
+
+    <h3>Example Enemies</h3>
+    <ul>
+      <li><strong>Raider Grunt</strong> &mdash; Grunt / Raiders, poorly equipped scavenger dangerous in numbers</li>
+      <li><strong>Corporate Enforcer</strong> &mdash; Soldier / Corporate, well-trained operative with energy shields and tactical awareness</li>
+      <li><strong>Heavy Mech Unit</strong> &mdash; Mech / Military, bipedal combat mech with missile launchers and heavy plating</li>
+    </ul>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- RTS / STRATEGY -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="rts-strategy">RTS / Strategy</h2>
+    <p>RTS enemy/unit system with unit classes, armor types, attack categories, build costs,
+      population values, and tactical properties. For RTS, 4X, and tactical strategy games.</p>
+
+    <h3>Categories (6)</h3>
+    <ul>
+      <li><strong>Unit Class</strong> &mdash; Infantry, Cavalry, Ranged, Siege, Support, Hero, Naval, Air</li>
+      <li><strong>Armor Class</strong> &mdash; Unarmored, Light, Medium, Heavy, Fortified, Divine</li>
+      <li><strong>Attack Type</strong> &mdash; Normal, Pierce, Siege, Magic, Chaos, Hero</li>
+      <li><strong>Faction</strong> &mdash; Human, Orc, Elf, Undead, Dwarf, Demon, Neutral</li>
+      <li><strong>Tier</strong> &mdash; Tier 1, Tier 2, Tier 3, Tier 4, Ultimate</li>
+      <li><strong>Ability</strong> (multi-select) &mdash; None, Heal, Buff, Debuff, AoE, Summon, Stealth, Charge</li>
+    </ul>
+
+    <h3>Flags (8)</h3>
+    <ul>
+      <li>Is Ranged, Is Flying, Is Siege, Is Hero, Can Harvest, Can Build, Can Heal, Has Aura</li>
+    </ul>
+
+    <h3>Numerics (16)</h3>
+    <ul>
+      <li>HP, Mana, Attack Damage (range), Armor, Attack Speed, Attack Range, Move Speed,
+        Sight Range, Gold Cost, Lumber Cost, Supply Cost, Build Time, XP Bounty,
+        Gold Bounty (range), HP Regen, Mana Regen</li>
+    </ul>
+
+    <h3>Texts (2)</h3>
+    <ul>
+      <li>Unit Description (2 lines), Tactical Role (2 lines)</li>
+    </ul>
+
+    <h3>Example Enemies</h3>
+    <ul>
+      <li><strong>Footman</strong> &mdash; Infantry / Human / Tier 1, versatile frontline fighter</li>
+      <li><strong>Elven Archer</strong> &mdash; Ranged / Elf / Tier 1, long-range pierce damage dealer</li>
+      <li><strong>Orcish Warlord</strong> &mdash; Hero / Orc / Tier 3, powerful hero with War Cry and Command Aura</li>
+      <li><strong>Catapult</strong> &mdash; Siege / Human / Tier 3, long-range siege weapon with devastating AoE damage</li>
+    </ul>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- GENERATED CUSTOM EDITORS -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="generated-custom-editors">Generated Custom Editors</h2>
+    <p>When you generate a database after applying a template, the generated custom Inspector editor
+      automatically adapts to your property definitions:</p>
+    <ul>
+      <li><strong>Category dropdowns</strong> &mdash; Each category becomes a popup or multi-select field in the Inspector</li>
+      <li><strong>Flag toggles</strong> &mdash; Each flag becomes a full-width ToggleLeft, one per row</li>
+      <li><strong>Numeric fields</strong> &mdash; Each numeric becomes an IntField/FloatField or a min-max range slider</li>
+      <li><strong>Text areas</strong> &mdash; Each text becomes a scrollable TextArea with the configured line count</li>
+      <li><strong>Split panel layout</strong> &mdash; List on the left, detail view on the right with search, sort, filter, and pagination</li>
+    </ul>
+    <p>The generated editor reflects your template exactly. If you chose Generic RPG, you get Enemy Type
+      and Rank dropdowns, Is Boss and Is Flying toggles, HP/MP/Attack fields, and Bestiary Entry text areas.
+      If you chose RTS, you get Unit Class, Armor Class, Gold Cost, Lumber Cost, Build Time fields instead.</p>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TIPS -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="tips">Tips</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Templates Are Starting Points</h4>
+        <p>Every template is fully editable. Add your game-specific categories, remove properties
+          you don't need, rename anything. Templates save time &mdash; they don't constrain you.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Modify Before Generating</h4>
+        <p>Apply the template, review the definitions in Step 2, make adjustments, then generate.
+          Once generated, you can still change definitions and regenerate at any time.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Export Schema After Applying</h4>
+        <p>Templates are designed to work with the AI workflow. Apply a template, export the schema,
+          and AI will generate enemies that perfectly match the template&rsquo;s property system.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Mix and Match</h4>
+        <p>Start with one template and pull ideas from another. Copy the poise system from Soulslike
+          into your RPG template, or add RTS resource costs to a Tower Defense setup.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="schema-export.html">&larr; AI Workflow</a>
+    <a href="saf-integration.html">SAF Integration &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

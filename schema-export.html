@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Workflow - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html" class="active">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / AI Workflow
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#the-workflow">The Workflow</a></li>
+        <li><a href="#three-export-modes">Three Export Modes</a></li>
+        <li><a href="#what-the-schema-contains">What the Schema Contains</a></li>
+        <li><a href="#ai-instruction-sections">AI Instruction Sections</a></li>
+        <li><a href="#ecosystem-aware-generation">Ecosystem-Aware Generation</a></li>
+        <li><a href="#import-validation">Import Validation</a></li>
+        <li><a href="#schema-export-per-wizard">Schema Export per Wizard</a></li>
+        <li><a href="#tips-for-best-results">Tips for Best Results</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <!-- ======================================================================= -->
+  <!-- OVERVIEW -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h1>AI-Powered Content Generation</h1>
+    <p>All 7 wizards support schema export for AI content generation. Export your property definitions,
+      paste them into ChatGPT or Claude, and import hundreds of enemies, squads, spawn tables, scaling
+      profiles, wave sequences, behavior profiles, or factions in one click.</p>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- THE WORKFLOW -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="the-workflow">The Workflow</h2>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Define Your Properties (Step 2)</strong><br>
+      Set up your categories, flags, numerics, and texts in the wizard. These define the schema
+      that AI will follow.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Export a Schema</strong><br>
+      Click one of the 3 export buttons in Step 2. The schema includes your exact property definitions,
+      comprehensive AI instructions, format examples, and guidance.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Paste into AI</strong><br>
+      Open ChatGPT, Claude, or any AI chat. Paste the exported schema. The AI receives your exact
+      property system with instructions on how to generate content.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">4</span>
+      <strong>AI Generates Content</strong><br>
+      The AI creates enemies, squads, spawn tables, or other content matching your exact property
+      definitions. It outputs a JSON file ready for import.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">5</span>
+      <strong>Import the JSON</strong><br>
+      Click the Import button in the wizard. All generated content is validated, mapped to your
+      definitions, and added to the wizard. A result popup shows what was imported and any issues.
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- THREE EXPORT MODES -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="three-export-modes">Three Export Modes</h2>
+    <p>Most wizards offer 3 export buttons. Enemy Forge and Scaling Forge offer 2
+      (Full JSON + Markdown only &mdash; no Light JSON):</p>
+
+    <table>
+      <tr>
+        <th>Mode</th>
+        <th>Includes</th>
+        <th>Best For</th>
+      </tr>
+      <tr>
+        <td><strong>Export Full JSON</strong></td>
+        <td>Definitions + existing data + linked database metadata + comprehensive instructions</td>
+        <td>AI has everything &mdash; no questions needed</td>
+      </tr>
+      <tr>
+        <td><strong>Export Light JSON</strong></td>
+        <td>Definitions + instructions only (no existing data, no linked databases)</td>
+        <td>Smaller file, AI asks user for context first</td>
+      </tr>
+      <tr>
+        <td><strong>Export Markdown</strong></td>
+        <td>Same as Full but in human-readable Markdown format</td>
+        <td>ChatGPT/Claude chat windows where JSON is hard to read</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- WHAT THE SCHEMA CONTAINS -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="what-the-schema-contains">What the Schema Contains</h2>
+    <p>Exported schemas are comprehensive and designed for AI consumption:</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Schema Info</h4>
+        <p>Name, version, description, linked databases, template tracking (was template modified?)</p>
+      </div>
+      <div class="feature-card">
+        <h4>Your Definitions</h4>
+        <p>Every category with its entries, every flag with defaults, every numeric with constraints,
+          every text with lineCount. AI sees your exact property system.</p>
+      </div>
+      <div class="feature-card">
+        <h4>AI Instructions</h4>
+        <p>10+ sections of guidance: what AI can/cannot do, property type explanations, balance guidance,
+          format examples, ecosystem overview, step-by-step workflow.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Existing Data</h4>
+        <p>Already-created enemies, squads, or other content serve as examples. AI sees your naming
+          patterns and property usage.</p>
+      </div>
+    </div>
+
+    <h3 id="ai-instruction-sections">AI Instruction Sections (Enemy Forge)</h3>
+    <p>The Enemy Forge schema includes the following AI instruction sections. Other forges follow the
+      same pattern with content adapted to their domain:</p>
+    <ul>
+      <li><strong>propertyTypesOverview</strong> &mdash; Conceptual explanation of Categories, Flags, Numerics, Texts with analogies</li>
+      <li><strong>questionsToAskUser</strong> &mdash; 5-6 step question workflow the AI should follow before generating</li>
+      <li><strong>whatYouCanDo / whatYouCannotDo</strong> &mdash; Clear boundaries for AI generation</li>
+      <li><strong>categoryGuidance, flagGuidance, numericGuidance, textGuidance</strong> &mdash; Per-property usage hints derived from your definitions</li>
+      <li><strong>enemyBalanceGuidance</strong> &mdash; Stat scaling, rank budgets, naming conventions for enemies</li>
+      <li><strong>simpleEnemyForgeEcosystem</strong> &mdash; Explains all 7 forges and how enemies feed into squads, spawn tables, waves, etc.</li>
+      <li><strong>jsonFormatExample</strong> &mdash; Dynamic example using your actual current definitions (generated from your schema)</li>
+      <li><strong>aiSpecificGuidance</strong> &mdash; 6-phase workflow (Ask, Study, Plan, Generate, Validate, Iterate)</li>
+    </ul>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- ECOSYSTEM-AWARE GENERATION -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="ecosystem-aware-generation">Ecosystem-Aware Generation</h2>
+    <p>The schema tells AI about all 7 forges so it generates content with the full pipeline in mind:</p>
+
+    <table>
+      <tr>
+        <th>If You'll Use...</th>
+        <th>AI Should Generate...</th>
+      </tr>
+      <tr>
+        <td>Squad Forge</td>
+        <td>Varied enemy types for group composition (tanks, DPS, healers, ranged)</td>
+      </tr>
+      <tr>
+        <td>Spawn Forge</td>
+        <td>Enemies at different power levels for weighted pools (common, uncommon, rare spawns)</td>
+      </tr>
+      <tr>
+        <td>Scaling Forge</td>
+        <td>Enemies with clear stat baselines for level scaling (HP, ATK, DEF with sensible ranges)</td>
+      </tr>
+      <tr>
+        <td>Wave Forge</td>
+        <td>Enemies suited for progressive wave difficulty (early fodder through late-game elites)</td>
+      </tr>
+      <tr>
+        <td>Behavior Forge</td>
+        <td>Enemies with distinct combat roles (aggressive melee, cautious ranged, support, boss phases)</td>
+      </tr>
+      <tr>
+        <td>Faction Forge</td>
+        <td>Enemies belonging to distinct factions (Undead, Demons, Wildlife, Bandits)</td>
+      </tr>
+    </table>
+
+    <p>The AI instructions prompt it to <strong>ask the user</strong> which systems they plan to use
+      before generating, so it creates the right mix of enemies.</p>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- IMPORT VALIDATION -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="import-validation">Import Validation</h2>
+    <p>When importing AI-generated JSON, the system validates everything:</p>
+    <ul>
+      <li><strong>Code uniqueness</strong> &mdash; Duplicate codes are skipped with a reason</li>
+      <li><strong>Enemy code references</strong> &mdash; Squad, Spawn, and Wave imports validate that referenced enemy codes exist in the linked database</li>
+      <li><strong>Property mapping</strong> &mdash; Categories, flags, and numerics are matched by name (case-insensitive)</li>
+      <li><strong>Type validation</strong> &mdash; Numeric values checked against constraints, category indices validated against entry lists</li>
+      <li><strong>Smart defaults</strong> &mdash; Integer detection from name keywords (level, count, tier, rank, HP)</li>
+      <li><strong>3-choice dialog</strong> &mdash; For definitions import: Replace All, Merge (keep existing), or Cancel</li>
+    </ul>
+    <p>After import, a result popup shows: total in file, successfully imported, skipped with reasons,
+      and any warnings.</p>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SCHEMA EXPORT PER WIZARD -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="schema-export-per-wizard">Schema Export per Wizard</h2>
+
+    <table>
+      <tr>
+        <th>Wizard</th>
+        <th>Definitions Exported</th>
+        <th>Data Exported</th>
+      </tr>
+      <tr>
+        <td>Enemy Forge</td>
+        <td>Categories (with entries), Flags, Numerics, Texts</td>
+        <td>Enemies + modifiers (if SAF) + loot table codes (if SIF)</td>
+      </tr>
+      <tr>
+        <td>Squad Forge</td>
+        <td>Categories, Flags, Numerics, Texts</td>
+        <td>Squads + slots + available enemy data from linked Enemy DB</td>
+      </tr>
+      <tr>
+        <td>Spawn Forge</td>
+        <td>Context Categories, Context Flags, Context Numerics</td>
+        <td>Spawn tables + pools + entries + available enemy data</td>
+      </tr>
+      <tr>
+        <td>Scaling Forge</td>
+        <td>(uses enemy numerics from linked DB)</td>
+        <td>Scaling profiles + rules + step entries</td>
+      </tr>
+      <tr>
+        <td>Wave Forge</td>
+        <td>Categories, Flags, Numerics, Texts</td>
+        <td>Wave sequences + waves + entries + available enemy/squad data</td>
+      </tr>
+      <tr>
+        <td>Behavior Forge</td>
+        <td>Context Categories, Context Flags, Context Numerics</td>
+        <td>Behavior profiles + rules + conditions</td>
+      </tr>
+      <tr>
+        <td>Faction Forge</td>
+        <td>Categories, Flags, Numerics, Texts</td>
+        <td>Factions + N&times;N relationship matrix</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- TIPS -->
+  <!-- ======================================================================= -->
+
+  <div class="section">
+    <h2 id="tips-for-best-results">Tips for Best Results</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Use Full JSON for First Generation</h4>
+        <p>Full mode gives AI all the context it needs. Use Light mode for follow-up generations
+          when the AI already knows your game.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Create a Few Examples First</h4>
+        <p>Add 3-5 enemies manually before exporting. AI learns from your naming patterns, stat ranges,
+          and category usage.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Use Templates as Starting Points</h4>
+        <p>Pick a genre template in Enemy Forge Step 1, modify it to fit your game, then export.
+          AI gets a comprehensive property system to work with.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Iterate in Batches</h4>
+        <p>Generate 20-50 enemies at a time, review, then ask for more. The existing data in subsequent
+          exports helps AI maintain consistency.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="success">
+    <strong>Real-world tested:</strong> Hundreds of enemies, squads, spawn tables, and other content
+    have been successfully generated by AI and imported in single batches using this workflow. The entire
+    process from schema export to populated database takes just minutes.
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="faction-forge.html">&larr; Faction Forge</a>
+    <a href="templates.html">Templates &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

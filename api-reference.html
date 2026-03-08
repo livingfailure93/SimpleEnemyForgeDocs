@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Reference - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html" class="active">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / API Reference
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#enemy-database">Enemy Database</a></li>
+        <li><a href="#squad-database">Squad Database</a></li>
+        <li><a href="#spawn-database">Spawn Database</a></li>
+        <li><a href="#scaling-database">Scaling Database</a></li>
+        <li><a href="#wave-database">Wave Database</a></li>
+        <li><a href="#behavior-database">Behavior Database</a></li>
+        <li><a href="#faction-database">Faction Database</a></li>
+        <li><a href="#runtime-helpers">Runtime Helpers</a></li>
+        <li><a href="#namespace-reference">Namespace Reference</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h2 id="overview">Overview</h2>
+    <p>All runtime types live in the <code>SimpleEnemyForge</code> namespace. Each forge wizard generates
+      a database ScriptableObject that implements a corresponding interface. You can access data either
+      by casting directly to the generated type, or by using the interface for generic code.</p>
+
+    <div class="info">
+      <strong>Convention:</strong> <code>{Prefix}</code> refers to the Class Prefix you set in each
+      wizard's Step 1 (Setup). The Enemy Forge uses the prefix alone (e.g., <code>MyEnemyDatabase</code>).
+      Other forges append a suffix: <code>{Prefix}SquadDatabase</code>, <code>{Prefix}SpawnDatabase</code>,
+      <code>{Prefix}ScalingDatabase</code>, <code>{Prefix}WaveDatabase</code>,
+      <code>{Prefix}BehaviorDatabase</code>, <code>{Prefix}FactionDatabase</code>.
+    </div>
+
+    <p>Two access patterns are available for all databases:</p>
+
+    <div class="code-block">// Pattern 1: Direct cast (type-safe, requires knowing generated class name)
+var db = enemyDatabaseAsset as MyEnemyDatabase;
+var goblin = db.GetEnemyByCode("GOBLIN_WARRIOR");
+
+// Pattern 2: Interface cast (generic, works with any enemy database)
+var source = enemyDatabaseAsset as ISimpleEnemyDataSource;
+var goblin = source.GetEnemyByCode("GOBLIN_WARRIOR");</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- ENEMY DATABASE -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="enemy-database">Enemy Database</h2>
+
+    <h3>SimpleEnemyDefinition Struct</h3>
+    <p>Defines a single enemy with all its properties. Uses dynamic property arrays that correspond
+      to the property definitions stored in the database.</p>
+
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>name</code></td><td><code>string</code></td><td>Display name shown to players (e.g., "Goblin Warrior")</td></tr>
+      <tr><td><code>code</code></td><td><code>string</code></td><td>Unique UPPER_SNAKE_CASE identifier (e.g., "GOBLIN_WARRIOR")</td></tr>
+      <tr><td><code>description</code></td><td><code>string</code></td><td>Enemy description/lore text</td></tr>
+      <tr><td><code>icon</code></td><td><code>Sprite</code></td><td>Enemy portrait/sprite icon</td></tr>
+      <tr><td><code>categoryValues</code></td><td><code>int[]</code></td><td>Category selections (index into each category's entries). For multi-select categories, this holds -1 as a placeholder.</td></tr>
+      <tr><td><code>categoryMultiValues</code></td><td><code>SimpleIntArray[]</code></td><td>Multi-select category values. For single-select categories, the inner array is empty.</td></tr>
+      <tr><td><code>flagValues</code></td><td><code>bool[]</code></td><td>Boolean flag values aligned with database flag definitions</td></tr>
+      <tr><td><code>numericValues</code></td><td><code>float[]</code></td><td>Numeric property values. For range properties, this is the min value.</td></tr>
+      <tr><td><code>numericRangeMaxValues</code></td><td><code>float[]</code></td><td>Max values for range numeric properties. For non-range properties, ignored (0).</td></tr>
+      <tr><td><code>textValues</code></td><td><code>string[]</code></td><td>Text property values aligned with database text definitions</td></tr>
+      <tr><td><code>modifiers</code></td><td><code>ScriptableObject[]</code></td><td>SAF modifier references (empty if SAF not installed)</td></tr>
+      <tr><td><code>lootTableCode</code></td><td><code>string</code></td><td>SIF loot table code (empty if SIF not installed)</td></tr>
+      <tr><td><code>lootTable</code></td><td><code>ScriptableObject</code></td><td>SIF loot table reference (null if SIF not installed)</td></tr>
+    </table>
+
+    <h3>Convenience Accessors</h3>
+    <p><code>SimpleEnemyDefinition</code> provides safe accessor methods that return defaults for out-of-range indices:</p>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>GetCategoryValue(int categoryIndex)</code></td><td><code>int</code></td><td>Selected entry index for a single-select category (default: 0)</td></tr>
+      <tr><td><code>GetCategoryMultiValues(int categoryIndex)</code></td><td><code>int[]</code></td><td>Selected entry indices for a multi-select category</td></tr>
+      <tr><td><code>GetFlagValue(int flagIndex)</code></td><td><code>bool</code></td><td>Flag value (default: false)</td></tr>
+      <tr><td><code>GetNumericValue(int numericIndex)</code></td><td><code>float</code></td><td>Numeric value (default: 0f)</td></tr>
+      <tr><td><code>GetNumericRange(int numericIndex)</code></td><td><code>(float min, float max)</code></td><td>Range numeric min/max values</td></tr>
+      <tr><td><code>GetTextValue(int textIndex)</code></td><td><code>string</code></td><td>Text value (default: "")</td></tr>
+    </table>
+
+    <h3>ISimpleEnemyDataSource Interface</h3>
+
+    <h4>Enemy Access</h4>
+    <table>
+      <tr><th>Method / Property</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>EnemyCount</code></td><td><code>int</code></td><td>Total number of enemies in database</td></tr>
+      <tr><td><code>GetEnemyDefinitions()</code></td><td><code>SimpleEnemyDefinition[]</code></td><td>Get all enemy definitions</td></tr>
+      <tr><td><code>GetEnemyNames()</code></td><td><code>string[]</code></td><td>Get all enemy display names</td></tr>
+      <tr><td><code>GetEnemyCodes()</code></td><td><code>string[]</code></td><td>Get all enemy codes</td></tr>
+      <tr><td><code>GetEnemyByName(string name)</code></td><td><code>SimpleEnemyDefinition?</code></td><td>Get enemy by display name, or null</td></tr>
+      <tr><td><code>GetEnemyByCode(string code)</code></td><td><code>SimpleEnemyDefinition?</code></td><td>Get enemy by code, or null</td></tr>
+      <tr><td><code>HasEnemy(string nameOrCode)</code></td><td><code>bool</code></td><td>Check if enemy exists by name or code</td></tr>
+      <tr><td><code>GetEnemyEnumType()</code></td><td><code>Type</code></td><td>Get the generated enum type for type-safe access</td></tr>
+    </table>
+
+    <h4>Property Definitions</h4>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>GetCategoryLabels()</code></td><td><code>string[]</code></td><td>Category labels (e.g., "Enemy Type", "Rank")</td></tr>
+      <tr><td><code>GetCategoryEntries(int categoryIndex)</code></td><td><code>string[]</code></td><td>Entries for a specific category</td></tr>
+      <tr><td><code>GetFlagNames()</code></td><td><code>string[]</code></td><td>Flag names (e.g., "Is Boss", "Is Flying")</td></tr>
+      <tr><td><code>GetNumericNames()</code></td><td><code>string[]</code></td><td>Numeric property names (e.g., "HP", "Attack Power")</td></tr>
+      <tr><td><code>GetTextNames()</code></td><td><code>string[]</code></td><td>Text property names (e.g., "Lore", "Weakness Hints")</td></tr>
+    </table>
+
+    <h4>Dynamic Filtering</h4>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>GetEnemiesByCategory(int categoryIndex, int entryIndex)</code></td><td><code>SimpleEnemyDefinition[]</code></td><td>All enemies with specified category value</td></tr>
+      <tr><td><code>GetEnemiesByFlag(int flagIndex, bool value)</code></td><td><code>SimpleEnemyDefinition[]</code></td><td>All enemies with specified flag value</td></tr>
+      <tr><td><code>GetEnemiesByNumericRange(int numericIndex, float min, float max)</code></td><td><code>SimpleEnemyDefinition[]</code></td><td>All enemies with numeric in range</td></tr>
+    </table>
+
+    <h3>Code Example</h3>
+    <div class="code-block">using SimpleEnemyForge;
+
+// Get database via interface
+var db = myDatabaseAsset as ISimpleEnemyDataSource;
+
+// Look up an enemy
+var enemy = db.GetEnemyByCode("SHADOW_WRAITH");
+if (enemy.HasValue)
+{
+    Debug.Log($"Name: {enemy.Value.name}");
+    Debug.Log($"HP: {enemy.Value.GetNumericValue(0)}");
+    Debug.Log($"Is Boss: {enemy.Value.GetFlagValue(0)}");
+}
+
+// Filter enemies by category
+var bosses = db.GetEnemiesByFlag(0, true); // flag 0 = "Is Boss"
+var undead = db.GetEnemiesByCategory(0, 2); // category 0 entry 2 = "Undead"</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- SQUAD DATABASE -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="squad-database">Squad Database</h2>
+
+    <h3>SimpleSquadSlot Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>enemyCode</code></td><td><code>string</code></td><td>Enemy code referencing the enemy database</td></tr>
+      <tr><td><code>countMin</code></td><td><code>int</code></td><td>Minimum spawn count for this slot</td></tr>
+      <tr><td><code>countMax</code></td><td><code>int</code></td><td>Maximum spawn count (same as min for fixed count)</td></tr>
+      <tr><td><code>level</code></td><td><code>int</code></td><td>Level override (-1 = use enemy default)</td></tr>
+    </table>
+
+    <h3>SimpleSquadGroup Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>code</code></td><td><code>string</code></td><td>Unique code identifier (e.g., "GOBLIN_PATROL")</td></tr>
+      <tr><td><code>name</code></td><td><code>string</code></td><td>Display name (e.g., "Goblin Patrol")</td></tr>
+      <tr><td><code>description</code></td><td><code>string</code></td><td>Description of this squad</td></tr>
+      <tr><td><code>slots</code></td><td><code>SimpleSquadSlot[]</code></td><td>Enemy slots in this squad</td></tr>
+      <tr><td><code>categoryValues</code></td><td><code>int[]</code></td><td>Category values (aligned with database definitions)</td></tr>
+      <tr><td><code>flagValues</code></td><td><code>bool[]</code></td><td>Flag values (aligned with database definitions)</td></tr>
+      <tr><td><code>numericValues</code></td><td><code>float[]</code></td><td>Numeric values (aligned with database definitions)</td></tr>
+      <tr><td><code>textValues</code></td><td><code>string[]</code></td><td>Text values (aligned with database definitions)</td></tr>
+    </table>
+
+    <h3>ISimpleSquadDataSource Interface</h3>
+    <table>
+      <tr><th>Method / Property</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>SquadCount</code></td><td><code>int</code></td><td>Total number of squads in database</td></tr>
+      <tr><td><code>GetAllSquads()</code></td><td><code>SimpleSquadGroup[]</code></td><td>Get all squad groups</td></tr>
+      <tr><td><code>GetSquadByCode(string code)</code></td><td><code>SimpleSquadGroup?</code></td><td>Get squad by code, or null</td></tr>
+      <tr><td><code>GetSquadsContainingEnemy(string enemyCode)</code></td><td><code>SimpleSquadGroup[]</code></td><td>All squads containing a specific enemy</td></tr>
+      <tr><td><code>GetCategoryLabels()</code></td><td><code>string[]</code></td><td>Category labels</td></tr>
+      <tr><td><code>GetCategoryEntries(int categoryIndex)</code></td><td><code>string[]</code></td><td>Entries for a category</td></tr>
+      <tr><td><code>GetFlagNames()</code></td><td><code>string[]</code></td><td>Flag names</td></tr>
+      <tr><td><code>GetNumericNames()</code></td><td><code>string[]</code></td><td>Numeric property names</td></tr>
+      <tr><td><code>GetTextNames()</code></td><td><code>string[]</code></td><td>Text property names</td></tr>
+    </table>
+
+    <h3>Code Example</h3>
+    <div class="code-block">var squadDb = mySquadAsset as ISimpleSquadDataSource;
+var patrol = squadDb.GetSquadByCode("GOBLIN_PATROL");
+if (patrol.HasValue)
+{
+    foreach (var slot in patrol.Value.slots)
+    {
+        int count = Random.Range(slot.countMin, slot.countMax + 1);
+        Debug.Log($"Spawn {count}x {slot.enemyCode}");
+    }
+}</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- SPAWN DATABASE -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="spawn-database">Spawn Database</h2>
+
+    <h3>Data Hierarchy</h3>
+    <p>Spawn tables use a 4-level hierarchy: <strong>Table &rsaquo; Pool &rsaquo; Entry &rsaquo; Condition</strong>.</p>
+
+    <h3>SimpleSpawnTable Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>code</code></td><td><code>string</code></td><td>Unique code identifier (e.g., "FOREST_SPAWNS")</td></tr>
+      <tr><td><code>name</code></td><td><code>string</code></td><td>Display name</td></tr>
+      <tr><td><code>description</code></td><td><code>string</code></td><td>Description of this spawn table</td></tr>
+      <tr><td><code>pools</code></td><td><code>SimpleSpawnPool[]</code></td><td>Pools in this spawn table</td></tr>
+    </table>
+
+    <h3>SimpleSpawnPool Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>name</code></td><td><code>string</code></td><td>Display name (e.g., "Main Wave", "Reinforcements")</td></tr>
+      <tr><td><code>rollCountMin</code></td><td><code>int</code></td><td>Minimum number of rolls from this pool</td></tr>
+      <tr><td><code>rollCountMax</code></td><td><code>int</code></td><td>Maximum number of rolls from this pool</td></tr>
+      <tr><td><code>rollChance</code></td><td><code>float</code></td><td>Chance (0-100) that this pool activates</td></tr>
+      <tr><td><code>conditions</code></td><td><code>SimpleSpawnCondition[]</code></td><td>Conditions that must be met for this pool to activate</td></tr>
+      <tr><td><code>entries</code></td><td><code>SimpleSpawnEntry[]</code></td><td>Entries in this pool</td></tr>
+    </table>
+
+    <h3>SimpleSpawnEntry Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>squadCode</code></td><td><code>string</code></td><td>Squad code (empty if single enemy)</td></tr>
+      <tr><td><code>singleEnemyCode</code></td><td><code>string</code></td><td>Enemy code (empty if squad)</td></tr>
+      <tr><td><code>weight</code></td><td><code>float</code></td><td>Base weight for selection (higher = more likely)</td></tr>
+      <tr><td><code>conditions</code></td><td><code>SimpleSpawnCondition[]</code></td><td>Conditions for this entry to be included</td></tr>
+      <tr><td><code>weightModifiers</code></td><td><code>SimpleSpawnWeightModifier[]</code></td><td>Modifiers that adjust weight based on context</td></tr>
+      <tr><td><code>IsSquad</code></td><td><code>bool</code></td><td>True if this entry references a squad group</td></tr>
+    </table>
+
+    <h3>SimpleSpawnCondition Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>logic</code></td><td><code>SimpleSpawnConditionLogic</code></td><td>Logic operator for chaining (None for first condition)</td></tr>
+      <tr><td><code>sourceType</code></td><td><code>SimpleSpawnConditionSourceType</code></td><td>What type of definition to check (Category, Flag, Numeric)</td></tr>
+      <tr><td><code>sourceIndex</code></td><td><code>int</code></td><td>Index into the relevant definition array</td></tr>
+      <tr><td><code>comparison</code></td><td><code>SimpleSpawnConditionComparison</code></td><td>How to compare the value</td></tr>
+      <tr><td><code>value</code></td><td><code>float</code></td><td>Value to compare against</td></tr>
+    </table>
+
+    <h3>Condition Enums</h3>
+    <table>
+      <tr><th>Enum</th><th>Values</th></tr>
+      <tr><td><code>SimpleSpawnConditionSourceType</code></td><td>Category, Flag, Numeric</td></tr>
+      <tr><td><code>SimpleSpawnConditionComparison</code></td><td>Equals, NotEquals, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual</td></tr>
+      <tr><td><code>SimpleSpawnConditionLogic</code></td><td>None, And, Or, Not</td></tr>
+    </table>
+
+    <h3>SimpleSpawnWeightModifier Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>numericIndex</code></td><td><code>int</code></td><td>Which numeric definition affects weight</td></tr>
+      <tr><td><code>modifierType</code></td><td><code>SimpleSpawnWeightModifierType</code></td><td>FlatPerPoint or PercentPerPoint</td></tr>
+      <tr><td><code>value</code></td><td><code>float</code></td><td>Value per point (flat or percent)</td></tr>
+    </table>
+
+    <h3>ISimpleSpawnDataSource Interface</h3>
+    <table>
+      <tr><th>Method / Property</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>SpawnTableCount</code></td><td><code>int</code></td><td>Total number of spawn tables</td></tr>
+      <tr><td><code>GetSpawnTables()</code></td><td><code>SimpleSpawnTable[]</code></td><td>Get all spawn tables</td></tr>
+      <tr><td><code>GetSpawnTable(string code)</code></td><td><code>SimpleSpawnTable?</code></td><td>Get spawn table by code, or null</td></tr>
+      <tr><td><code>GetSpawnTableCodes()</code></td><td><code>string[]</code></td><td>Get all spawn table codes</td></tr>
+      <tr><td><code>GetContextCategoryLabels()</code></td><td><code>string[]</code></td><td>Context category labels (e.g., "Biome", "Time of Day")</td></tr>
+      <tr><td><code>GetContextCategoryEntries(int categoryIndex)</code></td><td><code>string[]</code></td><td>Entries for a context category</td></tr>
+      <tr><td><code>GetContextFlagNames()</code></td><td><code>string[]</code></td><td>Context flag names (e.g., "Is Night", "Is Raining")</td></tr>
+      <tr><td><code>GetContextNumericNames()</code></td><td><code>string[]</code></td><td>Context numeric names (e.g., "Player Level", "Difficulty")</td></tr>
+      <tr><td><code>GetTablesContainingEnemy(string enemyCode)</code></td><td><code>SimpleSpawnTable[]</code></td><td>All tables that can spawn a specific enemy</td></tr>
+      <tr><td><code>GetTablesContainingSquad(string squadCode)</code></td><td><code>SimpleSpawnTable[]</code></td><td>All tables that reference a specific squad</td></tr>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- SCALING DATABASE -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="scaling-database">Scaling Database</h2>
+
+    <h3>SimpleScalingType Enum</h3>
+    <table>
+      <tr><th>Value</th><th>Formula</th></tr>
+      <tr><td><code>None</code></td><td>No scaling &mdash; use base value as-is</td></tr>
+      <tr><td><code>Linear</code></td><td><code>base + (level - 1) * increment</code></td></tr>
+      <tr><td><code>Percentage</code></td><td><code>base * (1 + (level - 1) * percentage / 100)</code></td></tr>
+      <tr><td><code>Exponential</code></td><td><code>base * pow(exponentialBase, level - 1)</code></td></tr>
+      <tr><td><code>Curve</code></td><td><code>base + curve.Evaluate(level / maxLevel) * curveMultiplier</code></td></tr>
+      <tr><td><code>Step</code></td><td>Direct lookup table &mdash; at level X, value is Y</td></tr>
+    </table>
+
+    <h3>SimpleScalingStep Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>level</code></td><td><code>int</code></td><td>Level at which this value takes effect</td></tr>
+      <tr><td><code>value</code></td><td><code>float</code></td><td>The value to use at this level (absolute, not additive)</td></tr>
+    </table>
+
+    <h3>SimpleScalingRule Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>numericIndex</code></td><td><code>int</code></td><td>Index into the enemy database's numeric definitions</td></tr>
+      <tr><td><code>scalingType</code></td><td><code>SimpleScalingType</code></td><td>How this rule scales the value</td></tr>
+      <tr><td><code>increment</code></td><td><code>float</code></td><td>Value added per level (Linear)</td></tr>
+      <tr><td><code>percentage</code></td><td><code>float</code></td><td>Percent increase per level (Percentage)</td></tr>
+      <tr><td><code>exponentialBase</code></td><td><code>float</code></td><td>Base of exponentiation (Exponential)</td></tr>
+      <tr><td><code>curve</code></td><td><code>AnimationCurve</code></td><td>Curve mapping normalized level to a multiplier (Curve)</td></tr>
+      <tr><td><code>curveMultiplier</code></td><td><code>float</code></td><td>Scales the curve output (Curve)</td></tr>
+      <tr><td><code>curveMaxLevel</code></td><td><code>int</code></td><td>Maximum level for curve normalization (Curve)</td></tr>
+      <tr><td><code>steps</code></td><td><code>SimpleScalingStep[]</code></td><td>Level-value lookup table (Step)</td></tr>
+    </table>
+
+    <h3>SimpleScalingProfile Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>code</code></td><td><code>string</code></td><td>Unique code for this profile (often matches an enemy code)</td></tr>
+      <tr><td><code>name</code></td><td><code>string</code></td><td>Display name</td></tr>
+      <tr><td><code>description</code></td><td><code>string</code></td><td>Optional description</td></tr>
+      <tr><td><code>rules</code></td><td><code>SimpleScalingRule[]</code></td><td>Scaling rules for individual numeric properties</td></tr>
+    </table>
+
+    <h3>ISimpleScalingDataSource Interface</h3>
+    <table>
+      <tr><th>Method / Property</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>ProfileCount</code></td><td><code>int</code></td><td>Total number of scaling profiles</td></tr>
+      <tr><td><code>GetScalingProfiles()</code></td><td><code>SimpleScalingProfile[]</code></td><td>Get all scaling profiles</td></tr>
+      <tr><td><code>GetScalingProfile(string code)</code></td><td><code>SimpleScalingProfile?</code></td><td>Get profile by code, or null</td></tr>
+      <tr><td><code>GetProfileCodes()</code></td><td><code>string[]</code></td><td>Get all profile codes</td></tr>
+      <tr><td><code>GetNumericNames()</code></td><td><code>string[]</code></td><td>Numeric property names (copied from linked enemy DB)</td></tr>
+      <tr><td><code>GetScaledValue(string profileCode, int numericIndex, float baseValue, int level)</code></td><td><code>float</code></td><td>Compute scaled value for a specific profile, property, and level</td></tr>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- WAVE DATABASE -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="wave-database">Wave Database</h2>
+
+    <h3>Data Hierarchy</h3>
+    <p>Wave data uses a 3-level hierarchy: <strong>Sequence &rsaquo; Wave &rsaquo; Entry</strong>.</p>
+
+    <h3>SimpleWaveEntry Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>enemyCode</code></td><td><code>string</code></td><td>Single enemy code (empty if using squad)</td></tr>
+      <tr><td><code>squadCode</code></td><td><code>string</code></td><td>Squad code (empty if using single enemy)</td></tr>
+      <tr><td><code>count</code></td><td><code>int</code></td><td>How many to spawn from this entry</td></tr>
+      <tr><td><code>spawnDelay</code></td><td><code>float</code></td><td>Delay in seconds between each individual spawn</td></tr>
+      <tr><td><code>startTime</code></td><td><code>float</code></td><td>Time offset from the start of the wave</td></tr>
+      <tr><td><code>IsSquad</code></td><td><code>bool</code></td><td>True if this entry references a squad group</td></tr>
+    </table>
+
+    <h3>SimpleWave Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>name</code></td><td><code>string</code></td><td>Display name (e.g., "Wave 1", "Boss Wave")</td></tr>
+      <tr><td><code>preDelay</code></td><td><code>float</code></td><td>Delay before this wave starts spawning</td></tr>
+      <tr><td><code>postDelay</code></td><td><code>float</code></td><td>Delay after this wave finishes before the next begins</td></tr>
+      <tr><td><code>entries</code></td><td><code>SimpleWaveEntry[]</code></td><td>Entries to spawn during this wave</td></tr>
+    </table>
+
+    <h3>SimpleWaveSequence Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>code</code></td><td><code>string</code></td><td>Unique code identifier (e.g., "FOREST_WAVES")</td></tr>
+      <tr><td><code>name</code></td><td><code>string</code></td><td>Display name</td></tr>
+      <tr><td><code>description</code></td><td><code>string</code></td><td>Description of this wave sequence</td></tr>
+      <tr><td><code>waves</code></td><td><code>SimpleWave[]</code></td><td>Ordered waves in this sequence</td></tr>
+      <tr><td><code>loopAfterLast</code></td><td><code>bool</code></td><td>Whether to loop after the last wave</td></tr>
+      <tr><td><code>difficultyScalePerLoop</code></td><td><code>float</code></td><td>Difficulty multiplier per loop (e.g., 1.2 = 20% harder)</td></tr>
+      <tr><td><code>maxLoops</code></td><td><code>int</code></td><td>Maximum loop iterations (0 = infinite)</td></tr>
+      <tr><td><code>categoryValues</code></td><td><code>int[]</code></td><td>Category values (aligned with database definitions)</td></tr>
+      <tr><td><code>flagValues</code></td><td><code>bool[]</code></td><td>Flag values</td></tr>
+      <tr><td><code>numericValues</code></td><td><code>float[]</code></td><td>Numeric values</td></tr>
+      <tr><td><code>textValues</code></td><td><code>string[]</code></td><td>Text values</td></tr>
+    </table>
+
+    <h3>ISimpleWaveDataSource Interface</h3>
+    <table>
+      <tr><th>Method / Property</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>WaveSequenceCount</code></td><td><code>int</code></td><td>Total number of wave sequences</td></tr>
+      <tr><td><code>GetWaveSequences()</code></td><td><code>SimpleWaveSequence[]</code></td><td>Get all wave sequences</td></tr>
+      <tr><td><code>GetWaveSequence(string code)</code></td><td><code>SimpleWaveSequence?</code></td><td>Get sequence by code, or null</td></tr>
+      <tr><td><code>GetWaveSequenceCodes()</code></td><td><code>string[]</code></td><td>Get all sequence codes</td></tr>
+      <tr><td><code>GetCategoryLabels()</code></td><td><code>string[]</code></td><td>Category labels for wave sequences</td></tr>
+      <tr><td><code>GetCategoryEntries(int categoryIndex)</code></td><td><code>string[]</code></td><td>Entries for a category</td></tr>
+      <tr><td><code>GetFlagNames()</code></td><td><code>string[]</code></td><td>Flag names</td></tr>
+      <tr><td><code>GetNumericNames()</code></td><td><code>string[]</code></td><td>Numeric property names</td></tr>
+      <tr><td><code>GetTextNames()</code></td><td><code>string[]</code></td><td>Text property names</td></tr>
+      <tr><td><code>GetSequencesContainingEnemy(string enemyCode)</code></td><td><code>SimpleWaveSequence[]</code></td><td>All sequences containing a specific enemy</td></tr>
+      <tr><td><code>GetSequencesContainingSquad(string squadCode)</code></td><td><code>SimpleWaveSequence[]</code></td><td>All sequences containing a specific squad</td></tr>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- BEHAVIOR DATABASE -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="behavior-database">Behavior Database</h2>
+
+    <h3>SimpleBehaviorRule Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>conditions</code></td><td><code>SimpleSpawnCondition[]</code></td><td>Conditions that must be satisfied to trigger this rule (reuses spawn condition system)</td></tr>
+      <tr><td><code>actionCode</code></td><td><code>string</code></td><td>User-defined action code (e.g., "HEAL", "FLEE", "AOE_ATTACK")</td></tr>
+      <tr><td><code>priority</code></td><td><code>int</code></td><td>Priority for conflict resolution &mdash; higher wins</td></tr>
+      <tr><td><code>cooldown</code></td><td><code>float</code></td><td>Minimum seconds between triggers of this rule</td></tr>
+    </table>
+
+    <h3>SimpleBehaviorProfile Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>code</code></td><td><code>string</code></td><td>Unique code for this profile (e.g., "AGGRESSIVE_MELEE")</td></tr>
+      <tr><td><code>name</code></td><td><code>string</code></td><td>Display name</td></tr>
+      <tr><td><code>description</code></td><td><code>string</code></td><td>Description of this profile's behavior pattern</td></tr>
+      <tr><td><code>rules</code></td><td><code>SimpleBehaviorRule[]</code></td><td>Behavior rules evaluated in priority order</td></tr>
+      <tr><td><code>categoryValues</code></td><td><code>int[]</code></td><td>Category values (aligned with database definitions)</td></tr>
+      <tr><td><code>flagValues</code></td><td><code>bool[]</code></td><td>Flag values</td></tr>
+      <tr><td><code>numericValues</code></td><td><code>float[]</code></td><td>Numeric values</td></tr>
+      <tr><td><code>textValues</code></td><td><code>string[]</code></td><td>Text values</td></tr>
+    </table>
+
+    <h3>ISimpleBehaviorDataSource Interface</h3>
+    <table>
+      <tr><th>Method / Property</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>ProfileCount</code></td><td><code>int</code></td><td>Total number of behavior profiles</td></tr>
+      <tr><td><code>GetBehaviorProfiles()</code></td><td><code>SimpleBehaviorProfile[]</code></td><td>Get all behavior profiles</td></tr>
+      <tr><td><code>GetBehaviorProfile(string code)</code></td><td><code>SimpleBehaviorProfile?</code></td><td>Get profile by code, or null</td></tr>
+      <tr><td><code>GetProfileCodes()</code></td><td><code>string[]</code></td><td>Get all profile codes</td></tr>
+      <tr><td><code>GetProfileNames()</code></td><td><code>string[]</code></td><td>Get all profile display names</td></tr>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- FACTION DATABASE -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="faction-database">Faction Database</h2>
+
+    <h3>SimpleFactionStance Enum</h3>
+    <table>
+      <tr><th>Value</th><th>Int</th><th>Description</th></tr>
+      <tr><td><code>Hostile</code></td><td>-2</td><td>Factions are openly hostile &mdash; attack on sight</td></tr>
+      <tr><td><code>Unfriendly</code></td><td>-1</td><td>Factions are unfriendly &mdash; may attack under certain conditions</td></tr>
+      <tr><td><code>Neutral</code></td><td>0</td><td>Factions are neutral &mdash; no inherent behavior</td></tr>
+      <tr><td><code>Friendly</code></td><td>1</td><td>Factions are friendly &mdash; will not attack, may cooperate</td></tr>
+      <tr><td><code>Allied</code></td><td>2</td><td>Factions are allied &mdash; fully cooperative</td></tr>
+    </table>
+
+    <h3>SimpleFactionDefinition Struct</h3>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>code</code></td><td><code>string</code></td><td>Unique code identifier (e.g., "UNDEAD")</td></tr>
+      <tr><td><code>name</code></td><td><code>string</code></td><td>Display name (e.g., "The Undead")</td></tr>
+      <tr><td><code>description</code></td><td><code>string</code></td><td>Optional description of the faction</td></tr>
+      <tr><td><code>color</code></td><td><code>Color</code></td><td>Optional color for editor display</td></tr>
+      <tr><td><code>categoryValues</code></td><td><code>int[]</code></td><td>Category values</td></tr>
+      <tr><td><code>flagValues</code></td><td><code>bool[]</code></td><td>Flag values</td></tr>
+      <tr><td><code>numericValues</code></td><td><code>float[]</code></td><td>Numeric values</td></tr>
+      <tr><td><code>textValues</code></td><td><code>string[]</code></td><td>Text values</td></tr>
+    </table>
+
+    <h3>ISimpleFactionDataSource Interface</h3>
+
+    <h4>Faction Access</h4>
+    <table>
+      <tr><th>Method / Property</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>FactionCount</code></td><td><code>int</code></td><td>Total number of factions</td></tr>
+      <tr><td><code>GetFactionNames()</code></td><td><code>string[]</code></td><td>Get all faction names</td></tr>
+      <tr><td><code>GetFactionCodes()</code></td><td><code>string[]</code></td><td>Get all faction codes</td></tr>
+      <tr><td><code>GetFactionDefinitions()</code></td><td><code>SimpleFactionDefinition[]</code></td><td>Get all faction definitions</td></tr>
+    </table>
+
+    <h4>Relationship Queries</h4>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>GetRelationship(string codeA, string codeB)</code></td><td><code>SimpleFactionStance</code></td><td>Get stance between two factions by code</td></tr>
+      <tr><td><code>GetRelationship(int indexA, int indexB)</code></td><td><code>SimpleFactionStance</code></td><td>Get stance between two factions by index</td></tr>
+      <tr><td><code>IsHostile(string codeA, string codeB)</code></td><td><code>bool</code></td><td>Check if stance is Hostile</td></tr>
+      <tr><td><code>IsAllied(string codeA, string codeB)</code></td><td><code>bool</code></td><td>Check if stance is Allied</td></tr>
+      <tr><td><code>IsFriendly(string codeA, string codeB)</code></td><td><code>bool</code></td><td>Check if stance is Friendly or higher</td></tr>
+      <tr><td><code>GetHostileFactions(string factionCode)</code></td><td><code>string[]</code></td><td>All factions hostile to the specified faction</td></tr>
+      <tr><td><code>GetAlliedFactions(string factionCode)</code></td><td><code>string[]</code></td><td>All factions allied with the specified faction</td></tr>
+    </table>
+
+    <h4>Metadata Access</h4>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>GetCategoryLabels()</code></td><td><code>string[]</code></td><td>Category labels</td></tr>
+      <tr><td><code>GetCategoryEntries(int categoryIndex)</code></td><td><code>string[]</code></td><td>Entries for a category</td></tr>
+      <tr><td><code>GetFlagNames()</code></td><td><code>string[]</code></td><td>Flag names</td></tr>
+      <tr><td><code>GetNumericNames()</code></td><td><code>string[]</code></td><td>Numeric property names</td></tr>
+      <tr><td><code>GetTextNames()</code></td><td><code>string[]</code></td><td>Text property names</td></tr>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- RUNTIME HELPERS -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="runtime-helpers">Runtime Helpers</h2>
+    <p>SEF includes 7 static/instance helper classes for common runtime operations. These are
+      ready to use out of the box &mdash; no code generation needed.</p>
+
+    <!-- SimpleSpawnRoller -->
+    <h3>1. SimpleSpawnRoller</h3>
+    <p>Rolls spawn tables using weighted random selection. Evaluates pool conditions, computes
+      effective weights with modifiers, and performs with-replacement random selection.</p>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>Roll(SimpleSpawnTable table, SimpleSpawnContext context)</code></td><td><code>SpawnRollResult[]</code></td><td>Roll using Unity's Random</td></tr>
+      <tr><td><code>Roll(SimpleSpawnTable table, SimpleSpawnContext context, System.Random rng)</code></td><td><code>SpawnRollResult[]</code></td><td>Roll with a specific RNG (for deterministic results)</td></tr>
+      <tr><td><code>RollPool(SimpleSpawnPool pool, int poolIndex, SimpleSpawnContext context, System.Random rng)</code></td><td><code>SpawnRollResult[]</code></td><td>Roll a single pool</td></tr>
+    </table>
+
+    <p><code>SpawnRollResult</code> struct fields: <code>enemyCode</code>, <code>squadCode</code>,
+      <code>IsSquad</code>, <code>sourcePoolName</code>, <code>poolIndex</code>, <code>entryIndex</code>.</p>
+
+    <div class="code-block">var context = SimpleSpawnContext.Create(1, 1, 2)
+    .SetCategory(0, 1)       // Biome = Forest
+    .SetFlag(0, true)         // Is Night = true
+    .SetNumeric(0, 15f)       // Player Level = 15
+    .SetNumeric(1, 3f)        // Difficulty = 3
+    .Build();
+
+var results = SimpleSpawnRoller.Roll(spawnTable, context);
+foreach (var r in results)
+{
+    if (r.IsSquad)
+        Debug.Log($"Spawn squad: {r.squadCode} from pool '{r.sourcePoolName}'");
+    else
+        Debug.Log($"Spawn enemy: {r.enemyCode} from pool '{r.sourcePoolName}'");
+}</div>
+
+    <!-- SimpleSpawnContext -->
+    <h3>2. SimpleSpawnContext</h3>
+    <p>Holds current game state values for evaluating spawn and behavior conditions. Includes a
+      fluent builder pattern for easy construction.</p>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>SimpleSpawnContext.Create(int cats, int flags, int nums)</code></td><td><code>SimpleSpawnContextBuilder</code></td><td>Start building with fluent API</td></tr>
+      <tr><td><code>builder.SetCategory(int index, int value)</code></td><td><code>SimpleSpawnContextBuilder</code></td><td>Set a category value</td></tr>
+      <tr><td><code>builder.SetFlag(int index, bool value)</code></td><td><code>SimpleSpawnContextBuilder</code></td><td>Set a flag value</td></tr>
+      <tr><td><code>builder.SetNumeric(int index, float value)</code></td><td><code>SimpleSpawnContextBuilder</code></td><td>Set a numeric value</td></tr>
+      <tr><td><code>builder.Build()</code></td><td><code>SimpleSpawnContext</code></td><td>Build the final context</td></tr>
+    </table>
+
+    <!-- SimpleSpawnEvaluator -->
+    <h3>3. SimpleSpawnEvaluator</h3>
+    <p>Static building blocks for spawn condition evaluation and weight computation. Used internally
+      by <code>SimpleSpawnRoller</code> and available for custom spawn logic.</p>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>EvaluateSingleCondition(condition, context)</code></td><td><code>bool</code></td><td>Evaluate a single condition</td></tr>
+      <tr><td><code>EvaluateConditions(conditions[], context)</code></td><td><code>bool</code></td><td>Evaluate a chain of conditions with And/Or/Not logic</td></tr>
+      <tr><td><code>ComputeEffectiveWeight(entry, context)</code></td><td><code>float</code></td><td>Compute weight after conditions and modifiers (0 = excluded)</td></tr>
+      <tr><td><code>IsPoolActive(pool, context)</code></td><td><code>bool</code></td><td>Check if a pool's conditions are met</td></tr>
+      <tr><td><code>GetEligibleEntries(pool, context)</code></td><td><code>(int entryIndex, float weight)[]</code></td><td>Get all entries with weight > 0</td></tr>
+    </table>
+
+    <!-- SimpleScalingHelper -->
+    <h3>4. SimpleScalingHelper</h3>
+    <p>Static utility for computing scaled values from scaling rules and profiles.</p>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>ComputeScaledValue(rule, baseValue, level)</code></td><td><code>float</code></td><td>Apply a single scaling rule to a base value</td></tr>
+      <tr><td><code>ScaleAllNumerics(profile, baseValues[], level)</code></td><td><code>float[]</code></td><td>Scale an entire array of numeric values</td></tr>
+      <tr><td><code>ScaleEnemy(enemy, profile, level)</code></td><td><code>float[]</code></td><td>Scale an enemy's numeric values by profile and level</td></tr>
+      <tr><td><code>ScaleEnemy(enemy, profile, level, difficultyMultiplier)</code></td><td><code>float[]</code></td><td>Scale with additional difficulty multiplier</td></tr>
+    </table>
+
+    <div class="code-block">// Scale an enemy to level 10
+var enemy = enemyDb.GetEnemyByCode("GOBLIN_WARRIOR").Value;
+var profile = scalingDb.GetScalingProfile("GOBLIN_WARRIOR").Value;
+float[] scaled = SimpleScalingHelper.ScaleEnemy(enemy, profile, 10);
+
+// With difficulty multiplier (e.g., wave loop scaling)
+float[] hardMode = SimpleScalingHelper.ScaleEnemy(enemy, profile, 10, 1.5f);</div>
+
+    <!-- SimpleWaveRunner -->
+    <h3>5. SimpleWaveRunner</h3>
+    <p>Pure C# event-driven wave runner. Not a MonoBehaviour &mdash; you call <code>Update(deltaTime)</code>
+      from your own game loop. Drives a state machine through PreDelay, Spawning, PostDelay phases
+      with loop support.</p>
+
+    <h4>Events</h4>
+    <table>
+      <tr><th>Event</th><th>Signature</th><th>Description</th></tr>
+      <tr><td><code>OnWaveStarted</code></td><td><code>Action&lt;int, string&gt;</code></td><td>Fires when a wave begins spawning (waveIndex, waveName)</td></tr>
+      <tr><td><code>OnSpawnRequested</code></td><td><code>Action&lt;WaveSpawnRequest&gt;</code></td><td>Fires once per individual spawn</td></tr>
+      <tr><td><code>OnWaveCompleted</code></td><td><code>Action&lt;int, string&gt;</code></td><td>Fires when all entries in a wave are dispatched</td></tr>
+      <tr><td><code>OnSequenceCompleted</code></td><td><code>Action</code></td><td>Fires when the entire sequence is done</td></tr>
+      <tr><td><code>OnLoopStarted</code></td><td><code>Action&lt;int, float&gt;</code></td><td>Fires when the sequence loops (loopCount, difficultyScale)</td></tr>
+      <tr><td><code>OnPaused</code></td><td><code>Action</code></td><td>Fires when the runner is paused</td></tr>
+      <tr><td><code>OnResumed</code></td><td><code>Action</code></td><td>Fires when the runner is resumed</td></tr>
+    </table>
+
+    <h4>Control Methods</h4>
+    <table>
+      <tr><th>Method</th><th>Description</th></tr>
+      <tr><td><code>Start(SimpleWaveSequence sequence)</code></td><td>Start running a wave sequence from the beginning</td></tr>
+      <tr><td><code>Update(float deltaTime)</code></td><td>Drive the state machine forward (call each frame)</td></tr>
+      <tr><td><code>Pause()</code></td><td>Pause the runner</td></tr>
+      <tr><td><code>Resume()</code></td><td>Resume after pausing</td></tr>
+      <tr><td><code>Stop()</code></td><td>Stop and reset to idle</td></tr>
+      <tr><td><code>SkipToWave(int waveIndex)</code></td><td>Skip to a specific wave</td></tr>
+      <tr><td><code>SkipCurrentWave()</code></td><td>Skip remaining spawns in current wave</td></tr>
+    </table>
+
+    <h4>Read-Only State</h4>
+    <table>
+      <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+      <tr><td><code>Phase</code></td><td><code>WaveRunnerPhase</code></td><td>Current phase (Idle, PreDelay, Spawning, PostDelay, Complete)</td></tr>
+      <tr><td><code>CurrentWaveIndex</code></td><td><code>int</code></td><td>Index of the current wave</td></tr>
+      <tr><td><code>LoopCount</code></td><td><code>int</code></td><td>Completed loop iterations (0 on first play-through)</td></tr>
+      <tr><td><code>CurrentDifficultyScale</code></td><td><code>float</code></td><td>Cumulative difficulty scale (starts at 1.0)</td></tr>
+      <tr><td><code>ElapsedTime</code></td><td><code>float</code></td><td>Total elapsed time since Start (paused time excluded)</td></tr>
+      <tr><td><code>IsPaused</code></td><td><code>bool</code></td><td>True if paused</td></tr>
+      <tr><td><code>IsRunning</code></td><td><code>bool</code></td><td>True if actively running</td></tr>
+      <tr><td><code>IsComplete</code></td><td><code>bool</code></td><td>True if sequence has completed</td></tr>
+    </table>
+
+    <div class="code-block">var runner = new SimpleWaveRunner();
+
+runner.OnWaveStarted += (index, name) => Debug.Log($"Wave {index}: {name} started");
+runner.OnSpawnRequested += (req) =>
+{
+    if (req.IsSquad)
+        SpawnSquad(req.squadCode, req.difficultyScale);
+    else
+        SpawnEnemy(req.enemyCode, req.difficultyScale);
+};
+runner.OnSequenceCompleted += () => Debug.Log("All waves complete!");
+
+var sequence = waveDb.GetWaveSequence("FOREST_WAVES").Value;
+runner.Start(sequence);
+
+// In your Update loop:
+void Update()
+{
+    runner.Update(Time.deltaTime);
+}</div>
+
+    <!-- SimpleBehaviorEvaluator -->
+    <h3>6. SimpleBehaviorEvaluator</h3>
+    <p>Static methods for evaluating behavior profile rules against a spawn context. Uses the same
+      condition system as spawn tables.</p>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>EvaluateProfile(profile, context)</code></td><td><code>SimpleBehaviorRule[]</code></td><td>All matching rules, sorted by priority descending</td></tr>
+      <tr><td><code>EvaluateBestAction(profile, context)</code></td><td><code>SimpleBehaviorRule?</code></td><td>Highest-priority matching rule, or null</td></tr>
+      <tr><td><code>GetMatchingActionCodes(profile, context)</code></td><td><code>string[]</code></td><td>Action codes for all matching rules</td></tr>
+    </table>
+
+    <div class="code-block">var profile = behaviorDb.GetBehaviorProfile("AGGRESSIVE_MELEE").Value;
+var context = SimpleSpawnContext.Create(0, 1, 2)
+    .SetFlag(0, true)           // In Combat = true
+    .SetNumeric(0, 0.3f)        // HP Percent = 30%
+    .SetNumeric(1, 5f)          // Distance to Target = 5
+    .Build();
+
+var best = SimpleBehaviorEvaluator.EvaluateBestAction(profile, context);
+if (best.HasValue)
+    Debug.Log($"Best action: {best.Value.actionCode} (priority {best.Value.priority})");
+
+// Or get all matching actions
+string[] actions = SimpleBehaviorEvaluator.GetMatchingActionCodes(profile, context);
+// e.g., ["HEAL", "FLEE", "MELEE_ATTACK"] sorted by priority</div>
+
+    <!-- SimpleFactionHelper -->
+    <h3>7. SimpleFactionHelper</h3>
+    <p>Static convenience methods for faction relationship queries beyond what
+      <code>ISimpleFactionDataSource</code> provides directly.</p>
+    <table>
+      <tr><th>Method</th><th>Returns</th><th>Description</th></tr>
+      <tr><td><code>IsHostileOrUnfriendly(db, codeA, codeB)</code></td><td><code>bool</code></td><td>True if stance is less than Neutral</td></tr>
+      <tr><td><code>IsFriendlyOrAllied(db, codeA, codeB)</code></td><td><code>bool</code></td><td>True if stance is greater than Neutral</td></tr>
+      <tr><td><code>GetStanceValue(db, codeA, codeB)</code></td><td><code>int</code></td><td>Numeric stance value (-2 to 2)</td></tr>
+      <tr><td><code>GetNonHostileFactions(db, factionCode)</code></td><td><code>string[]</code></td><td>All faction codes that are NOT hostile</td></tr>
+      <tr><td><code>GetFactionsWithStance(db, factionCode, stance)</code></td><td><code>string[]</code></td><td>All factions with the exact specified stance</td></tr>
+    </table>
+
+    <div class="code-block">var factionDb = myFactionAsset as ISimpleFactionDataSource;
+
+// Check relationships
+bool hostile = factionDb.IsHostile("UNDEAD", "HUMANS");
+bool allied = factionDb.IsAllied("ELVES", "HUMANS");
+
+// Get all enemies of a faction
+string[] enemies = factionDb.GetHostileFactions("HUMANS");
+
+// Extended queries via helper
+bool threat = SimpleFactionHelper.IsHostileOrUnfriendly(factionDb, "UNDEAD", "HUMANS");
+string[] nonHostile = SimpleFactionHelper.GetNonHostileFactions(factionDb, "HUMANS");
+int stanceVal = SimpleFactionHelper.GetStanceValue(factionDb, "ELVES", "DWARVES"); // -2 to 2</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- NAMESPACE REFERENCE -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="namespace-reference">Namespace Reference</h2>
+    <p>All runtime types in the <code>SimpleEnemyForge</code> namespace:</p>
+
+    <div class="file-tree"><span class="folder">SimpleEnemyForge</span> (namespace)
+&boxvr;&boxh; <span class="cs-file">SimpleEnemyDefinition.cs</span>
+&boxv;   &boxvr;&boxh; SimpleIntArray (struct)
+&boxv;   &boxur;&boxh; SimpleEnemyDefinition (struct)
+&boxvr;&boxh; <span class="cs-file">ISimpleEnemyDataSource.cs</span>
+&boxv;   &boxur;&boxh; ISimpleEnemyDataSource (interface)
+&boxvr;&boxh; <span class="cs-file">SimpleEnemyEnums.cs</span>
+&boxv;   &boxvr;&boxh; SimpleSpawnConditionSourceType (enum)
+&boxv;   &boxvr;&boxh; SimpleSpawnConditionComparison (enum)
+&boxv;   &boxvr;&boxh; SimpleSpawnConditionLogic (enum)
+&boxv;   &boxur;&boxh; SimpleSpawnWeightModifierType (enum)
+&boxvr;&boxh; <span class="cs-file">SimpleSquadGroup.cs</span>
+&boxv;   &boxvr;&boxh; SimpleSquadSlot (struct)
+&boxv;   &boxur;&boxh; SimpleSquadGroup (struct)
+&boxvr;&boxh; <span class="cs-file">ISimpleSquadDataSource.cs</span>
+&boxv;   &boxur;&boxh; ISimpleSquadDataSource (interface)
+&boxvr;&boxh; <span class="cs-file">SimpleSpawnTable.cs</span>
+&boxv;   &boxvr;&boxh; StringArray (class)
+&boxv;   &boxvr;&boxh; SimpleSpawnCondition (struct)
+&boxv;   &boxvr;&boxh; SimpleSpawnWeightModifier (struct)
+&boxv;   &boxvr;&boxh; SimpleSpawnEntry (struct)
+&boxv;   &boxvr;&boxh; SimpleSpawnPool (struct)
+&boxv;   &boxur;&boxh; SimpleSpawnTable (struct)
+&boxvr;&boxh; <span class="cs-file">ISimpleSpawnDataSource.cs</span>
+&boxv;   &boxur;&boxh; ISimpleSpawnDataSource (interface)
+&boxvr;&boxh; <span class="cs-file">SimpleScalingProfile.cs</span>
+&boxv;   &boxvr;&boxh; SimpleScalingType (enum)
+&boxv;   &boxvr;&boxh; SimpleScalingStep (struct)
+&boxv;   &boxvr;&boxh; SimpleScalingRule (struct)
+&boxv;   &boxur;&boxh; SimpleScalingProfile (struct)
+&boxvr;&boxh; <span class="cs-file">ISimpleScalingDataSource.cs</span>
+&boxv;   &boxur;&boxh; ISimpleScalingDataSource (interface)
+&boxvr;&boxh; <span class="cs-file">SimpleWaveDefinition.cs</span>
+&boxv;   &boxvr;&boxh; SimpleWaveEntry (struct)
+&boxv;   &boxvr;&boxh; SimpleWave (struct)
+&boxv;   &boxur;&boxh; SimpleWaveSequence (struct)
+&boxvr;&boxh; <span class="cs-file">ISimpleWaveDataSource.cs</span>
+&boxv;   &boxur;&boxh; ISimpleWaveDataSource (interface)
+&boxvr;&boxh; <span class="cs-file">SimpleBehaviorProfile.cs</span>
+&boxv;   &boxvr;&boxh; SimpleBehaviorRule (struct)
+&boxv;   &boxur;&boxh; SimpleBehaviorProfile (struct)
+&boxvr;&boxh; <span class="cs-file">ISimpleBehaviorDataSource.cs</span>
+&boxv;   &boxur;&boxh; ISimpleBehaviorDataSource (interface)
+&boxvr;&boxh; <span class="cs-file">SimpleBehaviorEvaluator.cs</span>
+&boxv;   &boxur;&boxh; SimpleBehaviorEvaluator (static class)
+&boxvr;&boxh; <span class="cs-file">SimpleFactionData.cs</span>
+&boxv;   &boxvr;&boxh; SimpleFactionStance (enum)
+&boxv;   &boxur;&boxh; SimpleFactionDefinition (struct)
+&boxvr;&boxh; <span class="cs-file">ISimpleFactionDataSource.cs</span>
+&boxv;   &boxur;&boxh; ISimpleFactionDataSource (interface)
+&boxvr;&boxh; <span class="cs-file">SimpleSpawnContext.cs</span>
+&boxv;   &boxvr;&boxh; SimpleSpawnContext (struct)
+&boxv;   &boxur;&boxh; SimpleSpawnContextBuilder (struct)
+&boxvr;&boxh; <span class="cs-file">SimpleSpawnEvaluator.cs</span>
+&boxv;   &boxur;&boxh; SimpleSpawnEvaluator (static class)
+&boxvr;&boxh; <span class="cs-file">SimpleSpawnRoller.cs</span>
+&boxv;   &boxvr;&boxh; SpawnRollResult (struct)
+&boxv;   &boxur;&boxh; SimpleSpawnRoller (static class)
+&boxvr;&boxh; <span class="cs-file">SimpleScalingHelper.cs</span>
+&boxv;   &boxur;&boxh; SimpleScalingHelper (static class)
+&boxvr;&boxh; <span class="cs-file">SimpleWaveRunner.cs</span>
+&boxv;   &boxvr;&boxh; WaveSpawnRequest (struct)
+&boxv;   &boxvr;&boxh; WaveRunnerPhase (enum)
+&boxv;   &boxur;&boxh; SimpleWaveRunner (class)
+&boxvr;&boxh; <span class="cs-file">SimpleFactionHelper.cs</span>
+&boxv;   &boxur;&boxh; SimpleFactionHelper (static class)
+&boxur;&boxh; <span class="cs-file">Demo/BestiaryDemo.cs</span>
+    &boxur;&boxh; BestiaryDemo (MonoBehaviour)</div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="demos.html">&larr; Demos</a>
+    <a href="troubleshooting.html">Troubleshooting &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

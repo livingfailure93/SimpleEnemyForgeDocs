@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Enemy Forge - Unity Enemy Database Generator</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Header Image (replace assets/SimpleEnemyForgeCover.png with your cover art) -->
+  <!-- <div class="header"></div> -->
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#build-your-games-enemy-ecosystem">Build Your Game's Enemy Ecosystem</a></li>
+        <li><a href="#the-seven-forges">The Seven Forges</a></li>
+        <li><a href="#what-gets-generated">What Gets Generated</a></li>
+        <li><a href="#getting-started">Getting Started</a></li>
+        <li><a href="#interconnected-ecosystem">Interconnected Ecosystem</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h2 id="build-your-games-enemy-ecosystem">Build Your Game's Enemy Ecosystem</h2>
+    <p>Stop hand-coding enemy databases and writing boilerplate ScriptableObject editors.
+      Simple Enemy Forge gives you 7 interconnected wizard tools that generate production-ready
+      databases with custom editors, type-safe enums, and full AI integration.</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>7 Wizard Tools</h4>
+        <p>Enemy, Squad, Spawn, Scaling, Wave, Behavior, and Faction Forge &mdash; each with a
+          step-by-step wizard that generates everything you need.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Dynamic Property System</h4>
+        <p>Define your own Categories, Flags, Numerics, and Texts. No hardcoded fields &mdash;
+          your game, your properties.</p>
+      </div>
+      <div class="feature-card">
+        <h4>AI-Powered Content</h4>
+        <p>Export schemas for ChatGPT or Claude. AI generates hundreds of enemies, squads, spawn
+          tables, and more that import directly into your database.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Generated Custom Editors</h4>
+        <p>Every database comes with a split-panel Inspector editor featuring search, sort,
+          filter, multi-select, and pagination.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="the-seven-forges">The Seven Forges</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Enemy Forge</h4>
+        <p>Define enemies with dynamic properties, organize them with categories and flags,
+          and generate a complete database with type-safe enum access.</p>
+        <a href="enemy-forge.html">Learn more &rarr;</a>
+      </div>
+      <div class="feature-card">
+        <h4>Squad Forge</h4>
+        <p>Group enemies into squad configurations with named slots, counts, and custom
+          properties. Links to your Enemy Database for validation.</p>
+        <a href="squad-forge.html">Learn more &rarr;</a>
+      </div>
+      <div class="feature-card">
+        <h4>Spawn Forge</h4>
+        <p>Design spawn tables with weighted pools, conditions, and weight modifiers.
+          Full context-aware spawn logic with runtime helpers.</p>
+        <a href="spawn-forge.html">Learn more &rarr;</a>
+      </div>
+      <div class="feature-card">
+        <h4>Scaling Forge</h4>
+        <p>Create scaling profiles that adjust enemy stats by level using linear, exponential,
+          curve, or step-based formulas with live preview.</p>
+        <a href="scaling-forge.html">Learn more &rarr;</a>
+      </div>
+      <div class="feature-card">
+        <h4>Wave Forge</h4>
+        <p>Build wave sequences that orchestrate enemies and squads over time with spawn delays,
+          loop settings, and difficulty scaling per loop.</p>
+        <a href="wave-forge.html">Learn more &rarr;</a>
+      </div>
+      <div class="feature-card">
+        <h4>Behavior Forge</h4>
+        <p>Define behavior profiles with condition-based action rules, priority resolution,
+          and cooldowns. Runtime evaluator included.</p>
+        <a href="behavior-forge.html">Learn more &rarr;</a>
+      </div>
+      <div class="feature-card">
+        <h4>Faction Forge</h4>
+        <p>Organize enemies into factions with an N&times;N relationship matrix defining
+          stances like Allied, Neutral, Hostile, and custom entries.</p>
+        <a href="faction-forge.html">Learn more &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="what-gets-generated">What Gets Generated</h2>
+    <p>Each forge generates a complete, self-contained system:</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Type-Safe Enum</h4>
+        <p>Strongly-typed identifiers for compile-time safety. Use generated enums like
+          <code>MyEnemyType.GOBLIN_WARRIOR</code> instead of magic strings.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Database ScriptableObject</h4>
+        <p>All your data in a single asset file with the full <code>ISimpleEnemyDataSource</code>
+          interface for runtime access.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Generated Custom Editors</h4>
+        <p>Every wizard generates a professional custom Inspector editor alongside the database &mdash; split
+          panel layout, search, sort, filter, multi-select, bulk operations, and pagination built in.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="getting-started">Getting Started</h2>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong><a href="installation.html">Install the Package</a></strong><br>
+      Import Simple Enemy Forge into your Unity project
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong><a href="quick-start.html">Quick Start Guide</a></strong><br>
+      Create your first enemy database in under 5 minutes
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong><a href="enemy-forge.html">Master the Wizards</a></strong><br>
+      Learn every step of all 7 forge wizards
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">4</span>
+      <strong><a href="schema-export.html">Use AI to Generate Content</a></strong><br>
+      Export schemas, let AI create enemies, and import them back
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">5</span>
+      <strong><a href="api-reference.html">Access Data at Runtime</a></strong><br>
+      Use the generated API in your game code
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="interconnected-ecosystem">Interconnected Ecosystem</h2>
+    <p>All seven forges work together. Define enemies once, then reference them everywhere:</p>
+    <div class="code-block">Enemy Forge  &rarr;  defines enemies with codes (GOBLIN_WARRIOR, SHADOW_WRAITH, DRAGON_LORD)
+ |
+ ├── Squad Forge    &rarr;  squads group enemies into encounter configurations
+ ├── Spawn Forge    &rarr;  spawn tables reference enemies with weighted pools
+ ├── Scaling Forge  &rarr;  scaling profiles adjust enemy stats by level
+ ├── Wave Forge     &rarr;  wave sequences orchestrate enemies over time
+ ├── Behavior Forge &rarr;  behavior profiles define AI action rules
+ └── Faction Forge  &rarr;  factions organize enemies with relationship matrices</div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <div></div>
+    <a href="installation.html">Next: Installation &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

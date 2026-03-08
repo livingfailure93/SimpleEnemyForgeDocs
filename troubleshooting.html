@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Troubleshooting - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html" class="active">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Troubleshooting
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#generation-issues">Generation Issues</a></li>
+        <li><a href="#schema-import-issues">Schema Import Issues</a></li>
+        <li><a href="#wizard-issues">Wizard Issues</a></li>
+        <li><a href="#custom-editor-issues">Custom Editor Issues</a></li>
+        <li><a href="#saf-integration">SAF Integration</a></li>
+        <li><a href="#sif-integration">SIF Integration</a></li>
+        <li><a href="#general-tips">General Tips</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h1>Troubleshooting</h1>
+    <p>Solutions for common issues you may encounter when using Simple Enemy Forge.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- GENERATION ISSUES -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="generation-issues">Generation Issues</h2>
+
+    <h3>Database asset not created after generation</h3>
+    <p>Simple Enemy Forge uses a <strong>two-phase generation</strong> process. The first phase writes
+      C# scripts, triggers <code>AssetDatabase.Refresh()</code>, and waits for Unity's domain reload.
+      The second phase (triggered by <code>[InitializeOnLoad]</code>) creates the asset from a
+      temporary JSON file.</p>
+    <ul>
+      <li><strong>Wait for compilation</strong> &mdash; After clicking Generate, Unity's progress bar
+        should show "Compiling Scripts". Wait for it to finish completely.</li>
+      <li><strong>Check the Console</strong> &mdash; Look for errors with the <code>[Simple Enemy Forge]</code>
+        prefix. If the first phase fails, the second phase never runs.</li>
+      <li><strong>Check SessionState</strong> &mdash; The second phase uses <code>SessionState</code> flags
+        (e.g., <code>SimpleEnemyForge_WaitingForCompilation</code>). If Unity crashes during
+        compilation, the flag may be left in a stale state. Restarting Unity clears SessionState.</li>
+      <li><strong>Check the output folder</strong> &mdash; Verify the target folder path in Step 1 (Setup)
+        exists and is writable.</li>
+    </ul>
+
+    <h3>Compilation errors after generation</h3>
+    <ul>
+      <li><strong>Duplicate type names</strong> &mdash; If you generate two databases with the same
+        Class Prefix, you'll get duplicate type errors. Use unique prefixes for each database.</li>
+      <li><strong>Missing namespace</strong> &mdash; Generated code uses
+        <code>using SimpleEnemyForge;</code>. Make sure the Simple Enemy Forge Runtime assembly
+        definition is accessible from your generated code's location.</li>
+      <li><strong>Regenerate</strong> &mdash; If files got corrupted, delete the generated
+        <code>{Prefix}Type.cs</code>, <code>{Prefix}Database.cs</code>, and
+        <code>{Prefix}DatabaseEditor.cs</code> files, then generate again from the wizard.</li>
+    </ul>
+
+    <h3>Custom editor not showing in Inspector</h3>
+    <ul>
+      <li><strong>Check the Editor file</strong> &mdash; Ensure <code>{Prefix}DatabaseEditor.cs</code>
+        exists in the same folder as the database asset (or in an Editor folder).</li>
+      <li><strong>Reimport</strong> &mdash; Right-click the editor script and select
+        <code>Reimport</code> to force Unity to pick up the <code>[CustomEditor]</code> attribute.</li>
+      <li><strong>Lock/unlock the Inspector</strong> &mdash; Sometimes toggling the Inspector's lock
+        button forces a refresh of the custom editor.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- SCHEMA IMPORT ISSUES -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="schema-import-issues">Schema Import Issues</h2>
+
+    <h3>Import says "0 items imported"</h3>
+    <ul>
+      <li><strong>Check JSON format</strong> &mdash; The import expects a specific JSON structure with
+        top-level arrays matching the forge type (e.g., <code>"enemies"</code> for Enemy Forge,
+        <code>"squads"</code> for Squad Forge). AI-generated JSON sometimes uses different field names.</li>
+      <li><strong>Validate required fields</strong> &mdash; Every item needs at minimum a <code>code</code>
+        and <code>name</code> field. Items missing these are skipped.</li>
+      <li><strong>Check the result popup</strong> &mdash; The import shows a popup with imported count,
+        skipped count, and any errors/warnings. Read the messages for specific issues.</li>
+    </ul>
+
+    <h3>AI-generated JSON won't import</h3>
+    <ul>
+      <li><strong>Use Full JSON export</strong> &mdash; When exporting a schema for AI, use "Full JSON"
+        mode. This includes the complete JSON format example with field names and types that the AI
+        should replicate exactly.</li>
+      <li><strong>Check the definitions section</strong> &mdash; The JSON format example includes a
+        <code>"definitions"</code> section that tells the AI which property names to use. If definitions
+        are missing, the AI may guess wrong field names (e.g., "name" instead of "label" for categories,
+        "options" instead of "entries").</li>
+      <li><strong>Strip markdown</strong> &mdash; If the AI wrapped the JSON in a code block
+        (<code>```json ... ```</code>), remove the markdown markers before importing.</li>
+      <li><strong>Validate JSON syntax</strong> &mdash; Use a JSON validator to check for syntax errors
+        (missing commas, unmatched brackets, trailing commas).</li>
+    </ul>
+
+    <h3>Values not mapping correctly</h3>
+    <ul>
+      <li><strong>Category values</strong> &mdash; Categories use integer indices (0-based) into the
+        entry list, not the entry strings themselves. If the AI provides string values, they won't map.
+        The schema instructions tell the AI to use indices.</li>
+      <li><strong>Flag values</strong> &mdash; Flags must be <code>true</code>/<code>false</code>, not
+        0/1 or "yes"/"no".</li>
+      <li><strong>3-choice dialog</strong> &mdash; When importing, a dialog asks whether to
+        <strong>Replace All</strong>, <strong>Cancel</strong>, or
+        <strong>Keep Existing</strong> (for definitions) / <strong>Add to Existing</strong> (for data). Choose the appropriate option for your use case.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- WIZARD ISSUES -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="wizard-issues">Wizard Issues</h2>
+
+    <h3>Can't proceed to next step</h3>
+    <ul>
+      <li><strong>Check validation</strong> &mdash; Each step validates required fields before allowing
+        navigation. Common blockers: empty Class Prefix, duplicate codes, no output folder selected.</li>
+      <li><strong>Class Prefix rules</strong> &mdash; Must start with a letter, contain only letters and
+        digits, and be a valid C# identifier. No spaces, underscores, or special characters.</li>
+    </ul>
+
+    <h3>Linked database shows 0 enemies</h3>
+    <ul>
+      <li><strong>Check interface</strong> &mdash; Dependent wizards (Squad, Spawn, Scaling, Wave) require
+        an enemy database that implements <code>ISimpleEnemyDataSource</code>. If you manually created
+        a ScriptableObject without implementing the interface, it won't be detected.</li>
+      <li><strong>Regenerate enemy DB first</strong> &mdash; The enemy database must be fully generated
+        (including the .asset file) before linking it to dependent wizards.</li>
+      <li><strong>Multi-DB merging</strong> &mdash; You can assign multiple enemy databases. Duplicate
+        codes are resolved with first-DB-wins: the first database's version takes priority.</li>
+    </ul>
+
+    <h3>Data lost after domain reload</h3>
+    <ul>
+      <li><strong>This is expected</strong> &mdash; Wizard data is stored in memory (EditorWindow state)
+        and survives most domain reloads via Unity's serialization. However, some complex data structures
+        may not survive. Always generate before closing Unity.</li>
+      <li><strong>Use templates</strong> &mdash; If you frequently lose configuration, save your setup
+        as a template file via the schema export feature. You can re-import it later.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- CUSTOM EDITOR ISSUES -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="custom-editor-issues">Custom Editor Issues</h2>
+
+    <h3>Inspector shows "Element 0", "Element 1" instead of custom editor</h3>
+    <ul>
+      <li><strong>Missing editor file</strong> &mdash; The generated <code>{Prefix}DatabaseEditor.cs</code>
+        must be in an Editor folder or an Editor assembly. If it was accidentally deleted, regenerate from
+        the wizard.</li>
+      <li><strong>Assembly mismatch</strong> &mdash; If you moved the database script outside the
+        Simple Enemy Forge assembly, the generated editor may not find the type. Keep generated files
+        together.</li>
+    </ul>
+
+    <h3>Editor performance slow with many entries</h3>
+    <ul>
+      <li><strong>Use pagination</strong> &mdash; The generated editor includes pagination. Toggle off
+        "Show All" and set a reasonable page size (20-50 items). Pagination is also available in
+        wizard builder steps.</li>
+      <li><strong>Collapse foldouts</strong> &mdash; Keep foldouts collapsed for entries you're not
+        actively editing. Expanded entries render all property fields, which adds up.</li>
+    </ul>
+
+    <h3>Browse button not showing enemy/squad references</h3>
+    <ul>
+      <li><strong>Link databases</strong> &mdash; The generated editor's browse functionality depends
+        on finding the referenced database assets. Make sure the databases are in the same project
+        and haven't been renamed or moved.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- SAF INTEGRATION -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="saf-integration">SAF Integration</h2>
+    <p>For SAF-specific troubleshooting (detection issues, modifier references, safe round-trip),
+      see the dedicated <a href="saf-integration.html#troubleshooting"><strong>SAF Integration
+      Troubleshooting</strong></a> section.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- SIF INTEGRATION -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="sif-integration">SIF Integration</h2>
+    <p>For SIF-specific troubleshooting (loot table linking, detection lifecycle, safe round-trip),
+      see the dedicated <a href="sif-integration.html#troubleshooting"><strong>SIF Integration
+      Troubleshooting</strong></a> section.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- GENERAL TIPS -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+
+  <div class="section">
+    <h2 id="general-tips">General Tips</h2>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Check the Console</h4>
+        <p>All Simple Enemy Forge log messages are prefixed with <code>[Simple Enemy Forge]</code>.
+          Filter the Console by this prefix to see only SEF-related messages, warnings, and errors.
+          Generation progress, import results, and detection events are all logged here.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Export Before Experimenting</h4>
+        <p>Before making major changes to your property definitions or trying a new template,
+          export your current schema as Full JSON. This gives you a complete backup that can be
+          re-imported if something goes wrong. The JSON file contains all definitions and data.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Generate Incrementally</h4>
+        <p>Start with Enemy Forge alone. Once your enemy database is working, add Squad Forge,
+          then Spawn Forge, and so on. This makes it easier to identify which forge is causing
+          an issue. Each forge can be generated independently.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Use Templates</h4>
+        <p>SEF includes 6 genre templates (RPG, Soulslike, Survival, Tower Defense, Sci-Fi, RTS)
+          with pre-configured property definitions. Start with a template and customize from there
+          rather than building from scratch. Templates populate all 7 forges at once.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="api-reference.html">&larr; API Reference</a>
+    <a href="about.html">About &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

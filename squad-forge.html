@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Squad Forge - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html" class="active">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Squad Forge
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#step-1-setup">Step 1 &mdash; Setup</a></li>
+        <li><a href="#step-2-definitions">Step 2 &mdash; Definitions</a></li>
+        <li><a href="#step-3-squads">Step 3 &mdash; Squads</a></li>
+        <li><a href="#step-4-generate">Step 4 &mdash; Generate</a></li>
+        <li><a href="#runtime-data-structures">Runtime Data Structures</a></li>
+        <li><a href="#interface-reference">Interface Reference</a></li>
+        <li><a href="#tips">Tips</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h1 id="introduction">Squad Forge</h1>
+    <p>Squad Forge groups enemies into reusable encounter configurations. Instead of spawning
+      individual enemies one at a time, you define squads &mdash; named compositions of enemies
+      with counts, level overrides, and custom properties &mdash; and reference them from
+      <a href="spawn-forge.html">Spawn Forge</a>, <a href="wave-forge.html">Wave Forge</a>,
+      or your own game code.</p>
+
+    <p>Every squad links back to one or more <a href="enemy-forge.html">Enemy Databases</a>,
+      so enemy codes are always validated against real data. You can attach dynamic properties
+      (Categories, Flags, Numerics, Texts) to squads themselves &mdash; independent of the
+      properties on individual enemies.</p>
+
+    <p>Open the wizard via <code>Window &rsaquo; Simple Enemy Forge &rsaquo; Squad Forge Wizard</code>.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="overview">Overview</h2>
+    <p>Squad Forge is a 4-step wizard that walks you through the entire process:</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Step 1 &mdash; Setup</h4>
+        <p>Link one or more Enemy Databases and configure output naming. The wizard reads
+          enemy codes from all linked databases so you can reference any enemy in your squads.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Step 2 &mdash; Definitions</h4>
+        <p>Define custom properties for your squads &mdash; Categories, Flags, Numerics, and Texts.
+          Export and import schemas for AI-assisted content generation.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Step 3 &mdash; Squads</h4>
+        <p>Build squad compositions in a split-panel editor. Add enemy slots with codes, counts,
+          and level overrides. Set dynamic property values per squad.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Step 4 &mdash; Generate</h4>
+        <p>Generate the database ScriptableObject, type-safe enum, and a custom Inspector editor
+          with search, sort, pagination, and bulk operations.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="step-1-setup">Step 1 &mdash; Setup</h2>
+
+    <h3>Link Enemy Databases</h3>
+    <p>Squad Forge requires at least one Enemy Database to function. You add databases using a
+      ReorderableList &mdash; drag to reorder, click <strong>+</strong> to add, <strong>-</strong>
+      to remove. You can link multiple Enemy Databases; the wizard merges all enemy codes together
+      using a <strong>first-DB-wins</strong> deduplication strategy (if two databases define the
+      same code, the first one in the list takes priority).</p>
+
+    <p>The linked databases are used to:</p>
+    <ul>
+      <li>Populate the Enemy Browser popup when assigning enemies to squad slots</li>
+      <li>Validate enemy codes in your squads</li>
+      <li>Provide code autocompletion in the slot editor</li>
+    </ul>
+
+    <h3>Output Configuration</h3>
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Description</th>
+        <th>Example</th>
+      </tr>
+      <tr>
+        <td><strong>Database Name</strong></td>
+        <td>Display name for the generated asset</td>
+        <td>My Squad Database</td>
+      </tr>
+      <tr>
+        <td><strong>Class Prefix</strong></td>
+        <td>Prefix for generated C# class names</td>
+        <td>My</td>
+      </tr>
+      <tr>
+        <td><strong>Append Suffix</strong></td>
+        <td>Toggle to append a suffix between the prefix and the type name</td>
+        <td>(toggle)</td>
+      </tr>
+      <tr>
+        <td><strong>Suffix</strong></td>
+        <td>Text appended after the prefix when Append Suffix is enabled (e.g., "Squad" produces MySquadDatabase)</td>
+        <td>Squad</td>
+      </tr>
+      <tr>
+        <td><strong>Auto-Name from Database</strong></td>
+        <td>Toggle that auto-fills naming fields (Database Name, Class Prefix, Namespace) from the first linked Enemy Database name</td>
+        <td>(toggle)</td>
+      </tr>
+      <tr>
+        <td><strong>Namespace</strong></td>
+        <td>C# namespace for generated code</td>
+        <td>MyGame.Data</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="step-2-definitions">Step 2 &mdash; Definitions</h2>
+    <p>Define custom properties that apply to <em>squads</em> (not individual enemies). These are
+      separate from and independent of the properties defined in Enemy Forge.</p>
+
+    <h3>Property Types</h3>
+    <table>
+      <tr>
+        <th>Type</th>
+        <th>Definition Fields</th>
+        <th>Storage</th>
+        <th>Example</th>
+      </tr>
+      <tr>
+        <td><strong>Categories</strong></td>
+        <td>Label, entries[], allowMultiple</td>
+        <td><code>int[] categoryValues</code></td>
+        <td>Squad Type (Patrol, Ambush, Boss), Difficulty (Easy, Medium, Hard)</td>
+      </tr>
+      <tr>
+        <td><strong>Flags</strong></td>
+        <td>Name, defaultValue</td>
+        <td><code>bool[] flagValues</code></td>
+        <td>Is Elite, Has Healer, Is Stealth</td>
+      </tr>
+      <tr>
+        <td><strong>Numerics</strong></td>
+        <td>Name, isRange, isInteger, min/max</td>
+        <td><code>float[] numericValues</code></td>
+        <td>Challenge Rating, Recommended Level, Gold Bonus</td>
+      </tr>
+      <tr>
+        <td><strong>Texts</strong></td>
+        <td>Name, lineCount</td>
+        <td><code>string[] textValues</code></td>
+        <td>Encounter Description, Tactical Notes</td>
+      </tr>
+    </table>
+
+    <p>All four property sections are always visible in the wizard, even when no definitions exist.
+      An empty section shows a "No X defined." placeholder.</p>
+
+    <h3>Schema Export/Import</h3>
+    <p>Four buttons at the top of the Definitions step let you exchange schemas with AI tools:</p>
+    <ul>
+      <li><strong>Export Full JSON</strong> &mdash; Complete schema with all definitions, squads,
+        and linked enemy data. Ideal for giving AI full context.</li>
+      <li><strong>Export Light JSON</strong> &mdash; Definitions only, no squad data. Smaller
+        payload for when you just want AI to understand the structure.</li>
+      <li><strong>Export Markdown</strong> &mdash; Human-readable documentation with tables,
+        code blocks, and examples.</li>
+      <li><strong>Import JSON</strong> &mdash; Import definitions and/or squads from AI-generated
+        JSON. Presents a 3-choice dialog (Merge, Replace, Cancel) for both definitions and squads.</li>
+    </ul>
+    <p>See <a href="schema-export.html">AI Workflow</a> for the complete export/import guide.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-3-squads">Step 3 &mdash; Squads</h2>
+    <p>The main builder step uses a split-panel layout:</p>
+
+    <h3>Left Panel &mdash; Squad List</h3>
+    <ul>
+      <li><strong>Search</strong> &mdash; Filter squads by name or code</li>
+      <li><strong>Sort</strong> &mdash; Sort alphabetically by name or code</li>
+      <li><strong>Multi-select</strong> &mdash; Checkbox selection for bulk operations</li>
+      <li><strong>ReorderableList</strong> &mdash; Drag to reorder, + to add, - to remove</li>
+      <li><strong>Pagination</strong> &mdash; Toggle between Show All and paginated view (configurable items per page)</li>
+    </ul>
+
+    <h3>Right Panel &mdash; Squad Editor</h3>
+    <p>Select a squad from the list to edit its details:</p>
+
+    <h4>Identity</h4>
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><strong>Name</strong></td>
+        <td>Display name (e.g., "Goblin Patrol")</td>
+      </tr>
+      <tr>
+        <td><strong>Code</strong></td>
+        <td>Unique identifier (e.g., "GOBLIN_PATROL"). Codes starting with "NEW_SQUAD" auto-generate from the name as you type.</td>
+      </tr>
+      <tr>
+        <td><strong>Description</strong></td>
+        <td>Optional text description with scrollable TextArea</td>
+      </tr>
+    </table>
+
+    <h4>Slots</h4>
+    <p>Each squad contains a ReorderableList of <strong>slots</strong>. A slot defines which enemy
+      appears and in what quantity:</p>
+    <table>
+      <tr>
+        <th>Field</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><strong>Enemy Code</strong></td>
+        <td>Text field with a <strong>[...]</strong> browse button that opens an Enemy Browser
+          popup. The browser shows all enemies from linked databases with search and filtering.</td>
+      </tr>
+      <tr>
+        <td><strong>Count Min</strong></td>
+        <td>Minimum number of this enemy in the squad</td>
+      </tr>
+      <tr>
+        <td><strong>Count Max</strong></td>
+        <td>Maximum number (same as min for a fixed count)</td>
+      </tr>
+      <tr>
+        <td><strong>Level</strong></td>
+        <td>Optional level override (-1 uses the enemy's default level)</td>
+      </tr>
+    </table>
+
+    <h4>Dynamic Properties</h4>
+    <p>Below the slots, a Properties section appears when at least one category, flag, or numeric
+      is defined in Step 2. It shows Categories (as dropdowns), Flags (as toggles), and Numerics
+      (as sliders) with values specific to this squad. Text properties are not rendered in the
+      builder step.</p>
+
+    <h4>Duplicating Squads</h4>
+    <p>To duplicate squads, use the <strong>Duplicate</strong> button in the bulk operations toolbar
+      in the left panel. Select one or more squads via the checkboxes, then click Duplicate to copy
+      them (including all slots and property values) with modified names.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="step-4-generate">Step 4 &mdash; Generate</h2>
+    <p>Generation uses a <strong>two-phase</strong> process to handle Unity's domain reload:</p>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Phase 1 &mdash; Generate Scripts</strong><br>
+      Writes the C# source files, then calls <code>AssetDatabase.Refresh()</code> to trigger
+      compilation and domain reload.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Phase 2 &mdash; Create Asset</strong><br>
+      After domain reload, an <code>[InitializeOnLoad]</code> handler fires via
+      <code>delayCall</code>, reads squad data from a temporary JSON file, and creates
+      the ScriptableObject asset.
+    </div>
+
+    <h3>Generated Files</h3>
+    <table>
+      <tr>
+        <th>File</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>{Prefix}SquadType.cs</code></td>
+        <td>Enum with one entry per squad code (e.g., <code>GOBLIN_PATROL</code>, <code>UNDEAD_HORDE</code>)</td>
+      </tr>
+      <tr>
+        <td><code>{Prefix}SquadDatabase.cs</code></td>
+        <td>ScriptableObject implementing <code>ISimpleSquadDataSource</code> with all squad data and metadata</td>
+      </tr>
+      <tr>
+        <td><code>Editor/{Prefix}SquadDatabaseEditor.cs</code></td>
+        <td>Custom Inspector with split panel, search, sort, filter, multi-select, pagination, and bulk operations</td>
+      </tr>
+      <tr>
+        <td><code>{Prefix}SquadDatabase.asset</code></td>
+        <td>The actual data asset containing all squads</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="runtime-data-structures">Runtime Data Structures</h2>
+
+    <h3>SimpleSquadSlot</h3>
+    <div class="code-block">public struct SimpleSquadSlot
+{
+    public string enemyCode;     // Enemy code referencing the enemy database
+    public int countMin;         // Minimum spawn count
+    public int countMax;         // Maximum spawn count (same as min for fixed)
+    public int level;            // Level override (-1 = use enemy default)
+}</div>
+
+    <h3>SimpleSquadGroup</h3>
+    <div class="code-block">public struct SimpleSquadGroup
+{
+    public string code;              // Unique identifier (e.g., "GOBLIN_PATROL")
+    public string name;              // Display name
+    public string description;       // Optional description
+
+    public SimpleSquadSlot[] slots;  // Enemy slots in this squad
+
+    // Dynamic properties (aligned with database metadata)
+    public int[] categoryValues;
+    public bool[] flagValues;
+    public float[] numericValues;
+    public string[] textValues;
+}</div>
+  </div>
+
+  <div class="section">
+    <h2 id="interface-reference">Interface Reference &mdash; ISimpleSquadDataSource</h2>
+    <p>All generated squad databases implement this interface:</p>
+
+    <table>
+      <tr>
+        <th>Member</th>
+        <th>Returns</th>
+        <th>Description</th>
+      </tr>
+      <tr>
+        <td><code>SquadCount</code></td>
+        <td><code>int</code></td>
+        <td>Total number of squads in the database</td>
+      </tr>
+      <tr>
+        <td><code>GetAllSquads()</code></td>
+        <td><code>SimpleSquadGroup[]</code></td>
+        <td>Get all squad groups</td>
+      </tr>
+      <tr>
+        <td><code>GetSquadByCode(string code)</code></td>
+        <td><code>SimpleSquadGroup?</code></td>
+        <td>Get a squad by its code, or null if not found</td>
+      </tr>
+      <tr>
+        <td><code>GetSquadsContainingEnemy(string enemyCode)</code></td>
+        <td><code>SimpleSquadGroup[]</code></td>
+        <td>Get all squads that contain a specific enemy</td>
+      </tr>
+      <tr>
+        <td><code>GetCategoryLabels()</code></td>
+        <td><code>string[]</code></td>
+        <td>Get category labels</td>
+      </tr>
+      <tr>
+        <td><code>GetCategoryEntries(int categoryIndex)</code></td>
+        <td><code>string[]</code></td>
+        <td>Get entries for a specific category</td>
+      </tr>
+      <tr>
+        <td><code>GetFlagNames()</code></td>
+        <td><code>string[]</code></td>
+        <td>Get flag names</td>
+      </tr>
+      <tr>
+        <td><code>GetNumericNames()</code></td>
+        <td><code>string[]</code></td>
+        <td>Get numeric property names</td>
+      </tr>
+      <tr>
+        <td><code>GetTextNames()</code></td>
+        <td><code>string[]</code></td>
+        <td>Get text property names</td>
+      </tr>
+    </table>
+
+    <h3>Usage Example</h3>
+    <div class="code-block">// Access squad data at runtime
+ISimpleSquadDataSource squadDB = mySquadDatabase as ISimpleSquadDataSource;
+
+// Get a specific squad
+SimpleSquadGroup? patrol = squadDB.GetSquadByCode("GOBLIN_PATROL");
+if (patrol.HasValue)
+{
+    Debug.Log($"Squad: {patrol.Value.name} has {patrol.Value.slots.Length} slots");
+    foreach (var slot in patrol.Value.slots)
+    {
+        int count = Random.Range(slot.countMin, slot.countMax + 1);
+        Debug.Log($"  Spawn {count}x {slot.enemyCode}");
+    }
+}
+
+// Find all squads containing a specific enemy
+SimpleSquadGroup[] withGoblin = squadDB.GetSquadsContainingEnemy("GOBLIN_WARRIOR");
+Debug.Log($"Found {withGoblin.Length} squads containing Goblin Warrior");</div>
+  </div>
+
+  <div class="section">
+    <h2 id="tips">Tips</h2>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Design Varied Compositions</h4>
+        <p>Create squads with different enemy mixes for the same encounter type. A "Forest Patrol"
+          might have 3 variants: goblin-heavy, spider-heavy, and mixed. Spawn Forge or Wave Forge
+          can then pick randomly between them.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Use Count Ranges</h4>
+        <p>Set different <code>countMin</code> and <code>countMax</code> values to introduce
+          natural variation. A squad slot with 2-4 goblins will feel different each time
+          without needing multiple squad definitions.</p>
+      </div>
+      <div class="feature-card">
+        <h4>Reference Enemy Codes Carefully</h4>
+        <p>Squad slots reference enemies by code string. Use the <strong>[...]</strong> browse
+          button to pick from your linked Enemy Databases rather than typing codes manually.
+          If you rename an enemy code later, update it in your squads too.</p>
+      </div>
+      <div class="feature-card">
+        <h4>AI-Generated Squads</h4>
+        <p>Export your schema to an AI, describe your game's encounter design, and import dozens
+          of squad compositions in seconds. The AI can reference any enemy code from your
+          exported schema. See <a href="schema-export.html">AI Workflow</a> for details.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="enemy-forge.html">&larr; Enemy Forge</a>
+    <a href="spawn-forge.html">Spawn Forge &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

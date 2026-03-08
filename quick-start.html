@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick Start - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html" class="active">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Header Image -->
+  <!-- <div class="header"></div> -->
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Quick Start
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#5-step-creation-process">5-Step Creation Process</a></li>
+        <li><a href="#example-dark-fantasy-enemies">Example: Dark Fantasy Enemies</a></li>
+        <li><a href="#using-your-enemies-in-code">Using Your Enemies in Code</a></li>
+        <li><a href="#the-generated-custom-editor">The Generated Custom Editor</a></li>
+        <li><a href="#next-steps">Next Steps</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h1>Quick Start Guide</h1>
+    <p>Create a complete enemy database in under 5 minutes. This walkthrough covers the Enemy Forge
+      wizard &mdash; the foundation everything else builds on.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="prerequisites">Prerequisites</h2>
+    <ul>
+      <li>Unity 2021.3 or newer</li>
+      <li>Simple Enemy Forge package imported</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2 id="5-step-creation-process">5-Step Creation Process</h2>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Open the Enemy Forge Wizard</strong><br>
+      Navigate to <code>Window &rarr; Simple Enemy Forge &rarr; Enemy Forge Wizard</code>
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Step 1 &mdash; Setup</strong><br>
+      Enter a <strong>Class Prefix</strong> (e.g., "DarkFantasy") and optionally select a genre template to
+      pre-populate definitions. Templates include Generic RPG, Soulslike, Survival Horror,
+      Tower Defense, Sci-Fi Shooter, and RTS/Strategy.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Step 2 &mdash; Definitions</strong><br>
+      Define your property system. Add <strong>Categories</strong> (dropdowns like Enemy Type, Rank),
+      <strong>Flags</strong> (toggles like Is Boss, Is Flying), <strong>Numerics</strong> (numbers like
+      HP, ATK, DEF, Aggro Range), and <strong>Texts</strong> (strings like Lore, Weakness Hints).
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">4</span>
+      <strong>Step 3 &mdash; Enemies</strong><br>
+      Create enemies using the properties you defined. Each enemy has a name, code (auto-generated),
+      description, icon, and values for all your categories, flags, numerics, and texts.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">5</span>
+      <strong>Step 4 &mdash; Settings</strong><br>
+      Choose output paths for generated scripts and the database asset.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">6</span>
+      <strong>Step 5 &mdash; Generate</strong><br>
+      Click <strong>Generate</strong>. The wizard creates your enum, database class,
+      custom editor, and database asset automatically.
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="example-dark-fantasy-enemies">Example: Dark Fantasy Enemies</h2>
+
+    <h3>Step 1: Setup</h3>
+    <div class="feature-card">
+      <h4>Basic Settings</h4>
+      <ul>
+        <li><strong>Class Prefix:</strong> "DarkFantasy"</li>
+        <li><strong>Template:</strong> Generic RPG</li>
+      </ul>
+      <p>The Generic RPG template pre-populates categories (Enemy Type, Rank, Element),
+        flags (Is Boss, Is Flying, Is Undead), numeric properties (HP, ATK, DEF, Speed,
+        Aggro Range, XP Reward), and text fields (Lore, Weakness Hints) &mdash; covering
+        everything you need for a dark fantasy bestiary.</p>
+    </div>
+
+    <h3>Step 3: Create Enemies</h3>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Goblin Warrior</h4>
+        <ul>
+          <li><strong>Code:</strong> GOBLIN_WARRIOR</li>
+          <li><strong>Enemy Type:</strong> Humanoid</li>
+          <li><strong>Rank:</strong> Common</li>
+          <li><strong>HP:</strong> 50</li>
+          <li><strong>ATK:</strong> 8</li>
+        </ul>
+      </div>
+      <div class="feature-card">
+        <h4>Shadow Wraith</h4>
+        <ul>
+          <li><strong>Code:</strong> SHADOW_WRAITH</li>
+          <li><strong>Enemy Type:</strong> Undead</li>
+          <li><strong>Rank:</strong> Elite</li>
+          <li><strong>HP:</strong> 200</li>
+          <li><strong>ATK:</strong> 25</li>
+          <li><strong>Is Flying:</strong> true</li>
+        </ul>
+      </div>
+      <div class="feature-card">
+        <h4>Dragon Lord</h4>
+        <ul>
+          <li><strong>Code:</strong> DRAGON_LORD</li>
+          <li><strong>Enemy Type:</strong> Dragon</li>
+          <li><strong>Rank:</strong> Boss</li>
+          <li><strong>HP:</strong> 5000</li>
+          <li><strong>ATK:</strong> 150</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Step 5: Generate</h3>
+    <p>After generation, your project will contain:</p>
+    <div class="file-tree">Assets/
+&boxur;&boxh; Generated/
+    &boxvr;&boxh; Enemies/Scripts/
+    &boxv;   &boxvr;&boxh; <span class="cs-file">DarkFantasyType.cs</span>              (enum)
+    &boxv;   &boxvr;&boxh; <span class="cs-file">DarkFantasyDatabase.cs</span>          (ScriptableObject)
+    &boxv;   &boxur;&boxh; Editor/
+    &boxv;       &boxur;&boxh; <span class="cs-file">DarkFantasyDatabaseEditor.cs</span>  (custom inspector)
+    &boxur;&boxh; Enemies/Data/
+        &boxur;&boxh; DarkFantasyDatabase.asset       (your data)</div>
+  </div>
+
+  <div class="section">
+    <h2 id="using-your-enemies-in-code">Using Your Enemies in Code</h2>
+
+    <h3>Access Your Data</h3>
+    <p>The generated database ScriptableObject provides methods to access your enemies:</p>
+    <div class="code-block">using UnityEngine;
+
+public class EnemySpawner : MonoBehaviour
+{
+    [SerializeField] DarkFantasyDatabase enemyDatabase;
+
+    void Start()
+    {
+        // Get enemy by code string
+        var goblin = enemyDatabase.GetEnemyByCode("GOBLIN_WARRIOR");
+
+        // Get enemy by enum
+        var dragon = enemyDatabase.GetEnemy(DarkFantasyType.DRAGON_LORD);
+
+        // Access dynamic properties by index
+        float hp = dragon.numericValues[0];
+        string lore = dragon.textValues[0];
+    }
+}</div>
+
+    <p>Property indices match the order you defined them in Step 2. For example, if &ldquo;HP&rdquo;
+      is the first numeric property you defined, it will be at <code>numericValues[0]</code>.</p>
+
+    <h3>Interface-Based (Generic Code)</h3>
+    <div class="code-block">// Works with any enemy database through the interface
+ISimpleEnemyDataSource source = enemyDatabase;
+
+// Filter enemies by category
+var undead = source.GetEnemiesByCategory(0, 1);  // Category 0 (Enemy Type), Entry 1 (Undead)
+
+// Filter by flag
+var bosses = source.GetEnemiesByFlag(2, true);  // Flag 2 (Is Boss) = true
+
+// Filter by numeric range
+var tanky = source.GetEnemiesByNumericRange(0, 500f, 99999f);  // Numeric 0 (HP) >= 500</div>
+  </div>
+
+  <div class="section">
+    <h2 id="the-generated-custom-editor">The Generated Custom Editor</h2>
+    <p>Your database asset gets a professional custom Inspector with:</p>
+    <ul>
+      <li><strong>Split panel</strong> &mdash; Enemy list on the left, enemy editor on the right</li>
+      <li><strong>Search</strong> &mdash; Filter by name or code</li>
+      <li><strong>Sort</strong> &mdash; Name A-Z/Z-A, Code A-Z/Z-A</li>
+      <li><strong>Category filter</strong> &mdash; Show only Humanoids, only Undead, etc.</li>
+      <li><strong>Multi-select</strong> &mdash; Checkbox per enemy for bulk Delete, Duplicate, Set Icon</li>
+      <li><strong>Pagination</strong> &mdash; Handles 300+ enemies smoothly</li>
+    </ul>
+    <p>No more "Element 0", "Element 1" in the Inspector. Every property shows its real name.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="next-steps">Next Steps</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>AI-Powered Content</h4>
+        <p>Export a schema, paste it into ChatGPT or Claude, and import hundreds of enemies in one click.</p>
+        <a href="schema-export.html">AI Workflow &rarr;</a>
+      </div>
+      <div class="feature-card">
+        <h4>Build Squads</h4>
+        <p>Group enemies into squads with slot assignments and formation data.</p>
+        <a href="squad-forge.html">Squad Forge &rarr;</a>
+      </div>
+      <div class="feature-card">
+        <h4>Design Spawn Tables</h4>
+        <p>Create weighted spawn pools with conditions and context-sensitive logic.</p>
+        <a href="spawn-forge.html">Spawn Forge &rarr;</a>
+      </div>
+      <div class="feature-card">
+        <h4>Add Scaling</h4>
+        <p>Define how enemy stats scale with level, difficulty, or any custom parameter.</p>
+        <a href="scaling-forge.html">Scaling Forge &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="success">
+    <strong>Congratulations!</strong> You now have a fully functional enemy database with type-safe
+    enum access and a generated custom Inspector editor. The enemies you define here are the
+    foundation for squads, spawn tables, scaling profiles, wave sequences, behavior rules, and factions.
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="installation.html">&larr; Installation</a>
+    <a href="enemy-forge.html">Enemy Forge Guide &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>

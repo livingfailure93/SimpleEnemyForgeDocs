@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demos - Simple Enemy Forge</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+  <div class="format-selector" id="top">
+    <span class="format-label">View Format:</span>
+    <a href="index.html" class="format-link active">Multi-Page</a>
+    <a href="single-page.html" class="format-link">Single Page</a>
+  </div>
+
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="installation.html">Installation</a></li>
+      <li><a href="quick-start.html">Quick Start</a></li>
+      <li><a href="enemy-forge.html">Enemy Forge</a></li>
+      <li><a href="squad-forge.html">Squad Forge</a></li>
+      <li><a href="spawn-forge.html">Spawn Forge</a></li>
+      <li><a href="scaling-forge.html">Scaling Forge</a></li>
+      <li><a href="wave-forge.html">Wave Forge</a></li>
+      <li><a href="behavior-forge.html">Behavior Forge</a></li>
+      <li><a href="faction-forge.html">Faction Forge</a></li>
+      <li><a href="schema-export.html">AI Workflow</a></li>
+      <li><a href="templates.html">Templates</a></li>
+      <li><a href="saf-integration.html">SAF Integration</a></li>
+      <li><a href="sif-integration.html">SIF Integration</a></li>
+      <li><a href="demos.html" class="active">Demos</a></li>
+      <li><a href="api-reference.html">API Reference</a></li>
+      <li><a href="troubleshooting.html">Troubleshooting</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <div class="hero">
+    <h1>Simple Enemy Forge</h1>
+    <p class="tagline">Generate Complete Enemy Databases, Squads, Spawn Tables, and More in Minutes.</p>
+  </div>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / Demos
+  </div>
+
+  <div class="page-layout">
+    <aside class="toc">
+      <h3>On This Page</h3>
+      <ul>
+        <li><a href="#demos-overview">Overview</a></li>
+        <li><a href="#bestiary-demo">Bestiary Demo</a></li>
+        <li><a href="#setup">Setup</a></li>
+        <li><a href="#seven-tabs">The 7 Tabs</a></li>
+        <li><a href="#key-features">Key Features</a></li>
+        <li><a href="#technical-reference">Technical Reference</a></li>
+      </ul>
+    </aside>
+    <main class="content">
+
+  <div class="section">
+    <h2 id="demos-overview">Demos Overview</h2>
+    <p>Simple Enemy Forge ships with one interactive demo &mdash; the <strong>Bestiary Demo</strong>,
+      a 7-tab runtime data browser that showcases all forge outputs in a single scene. It exercises
+      every generated database type and all 7 runtime helpers, giving you a hands-on preview of
+      what your data looks like at runtime.</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h4>Bestiary Demo</h4>
+        <p>A 7-tab interactive data browser with search, filtering, spawn rolling, scaling preview,
+          wave simulation, behavior evaluation, and faction relationship display &mdash; all driven
+          by your generated databases.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="bestiary-demo">Bestiary Demo</h2>
+    <p>The Bestiary Demo is generated via <code>Window &rsaquo; Simple Enemy Forge &rsaquo; Generate Bestiary Demo</code>
+      (menu priority 201). It creates a complete runtime scene with a full-screen Canvas UI using a
+      <strong>Black + Crimson Red (#C43A31)</strong> color scheme, matching Simple Enemy Forge's documentation theme.</p>
+
+    <p>The demo mirrors the pattern established by Simple Item Forge's ARPG Demo
+      (<code>ARPGDemoGenerator.cs</code> + <code>ARPGDemo.cs</code>), adapted for SEF's 7 forges
+      and runtime helpers.</p>
+  </div>
+
+  <div class="section">
+    <h2 id="setup">Setup</h2>
+    <p>Getting the Bestiary Demo running takes 3 steps:</p>
+
+    <div class="step-container">
+      <span class="step-number">1</span>
+      <strong>Generate the Scene</strong><br>
+      Go to <code>Window &rsaquo; Simple Enemy Forge &rsaquo; Generate Bestiary Demo</code>. This creates a new scene
+      with a Canvas, EventSystem, and the BestiaryDemo MonoBehaviour pre-configured.
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">2</span>
+      <strong>Assign the 7 Database Arrays</strong><br>
+      Select the BestiaryDemo GameObject in the Hierarchy. In the Inspector, assign your generated
+      database assets to the 7 array fields:
+      <ul>
+        <li><strong>Enemy Databases</strong> &mdash; your generated enemy database ScriptableObjects</li>
+        <li><strong>Squad Databases</strong> &mdash; your generated squad database ScriptableObjects</li>
+        <li><strong>Spawn Databases</strong> &mdash; your generated spawn table database ScriptableObjects</li>
+        <li><strong>Scaling Databases</strong> &mdash; your generated scaling profile database ScriptableObjects</li>
+        <li><strong>Wave Databases</strong> &mdash; your generated wave sequence database ScriptableObjects</li>
+        <li><strong>Behavior Databases</strong> &mdash; your generated behavior profile database ScriptableObjects</li>
+        <li><strong>Faction Databases</strong> &mdash; your generated faction database ScriptableObjects</li>
+      </ul>
+    </div>
+
+    <div class="step-container">
+      <span class="step-number">3</span>
+      <strong>Enter Play Mode</strong><br>
+      Press Play. The Bestiary Demo canvas will appear with 7 tabs along the top.
+    </div>
+
+    <div class="info">
+      <strong>Tip:</strong> You can assign multiple databases per slot. The demo merges them using the
+      same first-DB-wins deduplication that the wizards use. This lets you combine databases from
+      different templates or projects.
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 id="seven-tabs">The 7 Tabs</h2>
+    <p>Each tab corresponds to one of the 7 forges and demonstrates the runtime API for that forge:</p>
+
+    <table>
+      <tr>
+        <th>Tab</th>
+        <th>Forge</th>
+        <th>What to Try</th>
+      </tr>
+      <tr>
+        <td><strong>Enemies</strong></td>
+        <td>Enemy Forge</td>
+        <td>Browse enemies, search by name, filter by category, view icons and all dynamic properties
+          (categories, flags, numerics, texts)</td>
+      </tr>
+      <tr>
+        <td><strong>Squads</strong></td>
+        <td>Squad Forge</td>
+        <td>View squad compositions with slot breakdowns showing enemy codes, count ranges, and
+          level overrides</td>
+      </tr>
+      <tr>
+        <td><strong>Spawn</strong></td>
+        <td>Spawn Forge</td>
+        <td>Select a spawn table, adjust context sliders and toggles, click <strong>ROLL</strong> to see
+          <code>SimpleSpawnRoller</code> results with pool names and selected entries</td>
+      </tr>
+      <tr>
+        <td><strong>Scaling</strong></td>
+        <td>Scaling Forge</td>
+        <td>Select an enemy from the dropdown, drag the level slider, and see
+          <code>SimpleScalingHelper</code> preview showing base vs. scaled values for each numeric</td>
+      </tr>
+      <tr>
+        <td><strong>Waves</strong></td>
+        <td>Wave Forge</td>
+        <td>Select a wave sequence, click <strong>SIMULATE</strong> / <strong>PAUSE</strong> /
+          <strong>STOP</strong> / <strong>SKIP</strong>, and watch the <code>SimpleWaveRunner</code>
+          event log showing wave starts, spawn requests, completions, and loops</td>
+      </tr>
+      <tr>
+        <td><strong>Behavior</strong></td>
+        <td>Behavior Forge</td>
+        <td>Select a behavior profile, set context values using sliders and toggles, click
+          <strong>EVALUATE</strong> to see <code>SimpleBehaviorEvaluator</code> results showing
+          matching rules sorted by priority</td>
+      </tr>
+      <tr>
+        <td><strong>Factions</strong></td>
+        <td>Faction Forge</td>
+        <td>View the N&times;N relationship matrix with color-coded stance labels (Hostile in red,
+          Unfriendly in orange, Neutral in gray, Friendly in green, Allied in blue)</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 id="key-features">Key Features</h2>
+
+    <h3>Dynamic Context Controls</h3>
+    <p>The Spawn and Behavior tabs build context controls dynamically from your database metadata.
+      For each context category, a dropdown is generated. For each context flag, a toggle is generated.
+      For each context numeric, a slider is generated. These controls map directly to
+      <code>SimpleSpawnContext</code> values used by the runtime helpers.</p>
+
+    <h3>Layout</h3>
+    <p>The demo targets <strong>1920x1080</strong> resolution using a <code>CanvasScaler</code> with
+      <code>ScaleWithScreenSize</code> mode. The UI uses split panels with a <strong>32% list / 68% detail</strong>
+      ratio, matching the split-panel pattern used in the generated custom editors.</p>
+
+    <h3>Navigation</h3>
+    <p>A <strong>Back</strong> button in the top-left corner destroys the demo canvas and returns to
+      the scene's default state. There is no persistent inventory bar (unlike SIF's ARPG Demo) since
+      SEF is a data browsing tool, not an inventory simulation.</p>
+
+    <h3>Runtime Helpers in Action</h3>
+    <p>The demo exercises all 6 runtime helper classes:</p>
+    <ul>
+      <li><code>SimpleSpawnRoller</code> &mdash; powers the Spawn tab's ROLL button</li>
+      <li><code>SimpleSpawnContext</code> &mdash; built from UI controls for Spawn and Behavior tabs</li>
+      <li><code>SimpleSpawnEvaluator</code> &mdash; used internally by the roller and behavior evaluator</li>
+      <li><code>SimpleScalingHelper</code> &mdash; powers the Scaling tab's live preview</li>
+      <li><code>SimpleWaveRunner</code> &mdash; drives the Waves tab's simulation (called in Update())</li>
+      <li><code>SimpleBehaviorEvaluator</code> &mdash; powers the Behavior tab's EVALUATE button</li>
+      <li><code>SimpleFactionHelper</code> &mdash; used by the Factions tab for relationship queries</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2 id="technical-reference">Technical Reference</h2>
+    <p>The Bestiary Demo consists of 2 files:</p>
+
+    <table>
+      <tr>
+        <th>File</th>
+        <th>Assembly</th>
+        <th>Purpose</th>
+      </tr>
+      <tr>
+        <td><code>Editor/Demo/BestiaryDemoGenerator.cs</code></td>
+        <td>Editor</td>
+        <td>Static generator class that creates the demo scene, Canvas, UI hierarchy, and
+          BestiaryDemo component via MenuItem (priority 201)</td>
+      </tr>
+      <tr>
+        <td><code>Runtime/Demo/BestiaryDemo.cs</code></td>
+        <td>Runtime</td>
+        <td>MonoBehaviour with 7 database arrays, cached interfaces, tab switching, search/filter,
+          context building, and wave simulation in Update()</td>
+      </tr>
+    </table>
+
+    <div class="info">
+      <strong>TextMeshPro Required:</strong> Both files reference <code>Unity.TextMeshPro</code> for
+      UI text rendering. The assembly definition references are already configured in the
+      <code>.asmdef</code> files.
+    </div>
+  </div>
+
+  <div class="page-nav" id="bottom">
+    <a href="sif-integration.html">&larr; SIF Integration</a>
+    <a href="api-reference.html">API Reference &rarr;</a>
+  </div>
+
+    </main>
+  </div>
+
+  <a href="#bottom" class="scroll-btn scroll-to-bottom" title="Scroll to bottom">&#8595;</a>
+  <a href="#top" class="scroll-btn scroll-to-top" title="Scroll to top">&#8593;</a>
+</body>
+</html>
